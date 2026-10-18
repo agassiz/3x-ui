@@ -8,8 +8,8 @@ import (
 	"github.com/xtls/xray-core/infra/conf"
 	"gorm.io/gorm"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec"
 )
 
 func vlessDecryptionEnabled(settings string) bool {
