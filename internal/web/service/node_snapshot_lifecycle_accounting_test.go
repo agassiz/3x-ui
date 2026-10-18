@@ -12,11 +12,11 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/runtime"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/snapshotdiag"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec"
+	"github.com/agassiz/3x-ui/v3/internal/web/runtime"
+	"github.com/agassiz/3x-ui/v3/internal/web/snapshotdiag"
+	"github.com/agassiz/3x-ui/v3/internal/xray"
 )
 
 // Cover the negotiated serving, decoding and durable merge path together. The

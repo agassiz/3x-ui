@@ -123,7 +123,6 @@
     "outbounds": "Giden Bağlantılar",
     "apiDocs": "API Belgeleri",
     "donate": "Bağış Yap",
-    "sponsors": "Sponsorlar",
     "hosts": "Host'lar",
     "docs": "Belgeler",
     "openMenu": "Menüyü aç",
@@ -991,6 +990,10 @@
       "addClient": "Kullanıcı Ekle",
       "qrCode": "QR Kodu",
       "clientInfo": "Kullanıcı Bilgileri",
+      "clashSubscription": "Clash aboneliği",
+      "clashSubscriptionDisabled": "Clash abonelikleri devre dışı. Panel Ayarları → Abonelik bölümünden Clash'i etkinleştirin.",
+      "clashSubscriptionMissingId": "Bu istemcinin abonelik kimliği yok.",
+      "clashSubscriptionInvalidUrl": "Clash abonelik URL'si eksik veya geçersiz. Panel Ayarları → Abonelik bölümünü kontrol edin.",
       "editClient": "Kullanıcıyı Düzenle",
       "client": "Kullanıcı",
       "enabled": "Etkin",
@@ -2758,15 +2761,6 @@
         "badVlessRoute": "0 ile 65535 arasında tek bir sayı girin"
       },
       "dragToReorder": "{name} öğesini yeniden sıralamak için sürükleyin"
-    },
-    "sponsors": {
-      "title": "Sponsorlar",
-      "intro": "3X-UI geliştirmesini destekleyen şirketler. Sponsor bağlantıları yeni sekmede açılır.",
-      "become": "Sponsor ol",
-      "tag": "Sponsor",
-      "visit": "Ziyaret et",
-      "yourBrand": "Markanız burada",
-      "yourBrandText": "Şirketinizi her gün 3X-UI açan binlerce sunucu yöneticisinin önüne çıkarın."
     }
   },
   "tgbot": {

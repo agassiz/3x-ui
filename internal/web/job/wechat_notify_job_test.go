@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/agassiz/3x-ui/v3/internal/web/service"
 )
 
 type wechatStatusSequence struct {
