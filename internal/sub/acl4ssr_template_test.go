@@ -12,7 +12,7 @@ import (
 )
 
 var acl4ssrGroupNames = []string{
-	"🔰 节点选择", "♻️ 自动选择", "🤖GPT", "🤖Gemini", "🎥 NETFLIX", "⛔️ 广告拦截", "🚫 运营劫持", "🌍 国外媒体",
+	"🔰 节点选择", "♻️ 自动选择", "🤖GPT", "🤖Gemini", "🤖Claude", "🎥 NETFLIX", "⛔️ 广告拦截", "🚫 运营劫持", "🌍 国外媒体",
 	"🌏 国内媒体", "Ⓜ️ 微软服务", "📲 电报信息", "🍎 苹果服务", "🎯 全球直连", "🛑 全球拦截", "🐟 漏网之鱼",
 }
 
@@ -74,5 +74,34 @@ func TestACL4SSRRoutingTemplateMergesAsRemoteSource(t *testing.T) {
 	}
 	if err := mergeRemoteClashRules(base, remote, false); err != nil {
 		t.Fatalf("remote merge rejected the template: %v", err)
+	}
+	if _, exists := base["dns"]; exists {
+		t.Fatal("base unexpectedly received dns when allowClientConfig is false")
+	}
+	if _, exists := base["sniffer"]; exists {
+		t.Fatal("base unexpectedly received sniffer when allowClientConfig is false")
+	}
+
+	baseWithDNS := map[string]any{
+		"proxies":      []any{map[string]any{"name": "node-a", "type": "vless", "server": "203.0.113.5", "port": 443}},
+		"proxy-groups": []any{map[string]any{"name": "PROXY", "type": "select", "proxies": []any{"node-a", "DIRECT"}}},
+		"rules":        []any{"MATCH,PROXY"},
+	}
+	if err := mergeRemoteClashRules(baseWithDNS, remote, true); err != nil {
+		t.Fatalf("remote merge with client config rejected the template: %v", err)
+	}
+	dnsCfg, ok := baseWithDNS["dns"].(map[string]any)
+	if !ok {
+		t.Fatalf("merged dns = %T, want map[string]any", baseWithDNS["dns"])
+	}
+	policy, ok := dnsCfg["nameserver-policy"].(map[string]any)
+	if !ok {
+		t.Fatalf("merged dns nameserver-policy = %T, want map[string]any", dnsCfg["nameserver-policy"])
+	}
+	if _, exists := policy["geosite:anthropic"]; !exists {
+		t.Fatal("merged dns nameserver-policy missing geosite:anthropic")
+	}
+	if _, ok := baseWithDNS["sniffer"].(map[string]any); !ok {
+		t.Fatalf("merged sniffer = %T, want map[string]any", baseWithDNS["sniffer"])
 	}
 }

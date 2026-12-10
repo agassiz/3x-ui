@@ -1,6 +1,6 @@
 # Clash 分流模板（ACL4SSR 风格）
 
-[`acl4ssr-routing.yaml`](acl4ssr-routing.yaml) 是给面板"Clash 路由规则"用的分流模板：15 个策略组，规则由客户端从 ACL4SSR 直接下载。
+[`acl4ssr-routing.yaml`](acl4ssr-routing.yaml) 是给面板"Clash 路由规则"用的分流模板：16 个策略组（含专用的 `🤖Claude` 静态分组及防 DNS 泄露配置），规则由客户端从 ACL4SSR 直接下载。
 
 ## 来源
 
@@ -26,6 +26,7 @@
 | `LocalAreaNetwork` | 🎯 全球直连 |
 | `Ruleset/OpenAi` | 🤖GPT |
 | `Ruleset/Gemini` | 🤖Gemini |
+| `GEOSITE,anthropic` + 禁 QUIC（UDP 443）+ Claude/MCP/Auth0/Persona 域名 | 🤖Claude |
 | `Ruleset/Microsoft` | Ⓜ️ 微软服务 |
 | `UnBan`、`Ruleset/GoogleFCM`、`GoogleCN` | 🎯 全球直连 |
 | `BanAD`、`BanProgramAD` | 🛑 全球拦截 |
@@ -37,17 +38,17 @@
 | `Apple` | 🍎 苹果服务 |
 | `ChinaDomain`、`ChinaCompanyIp`、`Download` | 🎯 全球直连 |
 
-⛔️ 广告拦截、🚫 运营劫持 两个分组在 datapipe 输出里就没有规则指向，这里同样保留为空。
+⛔️ 广告拦截、🚫 运营劫持 两个分组在 datapipe 输出里就没有规则指向，这里同样保留为空。`🤖Claude` 分组不包含 `♻️ 自动选择`，避免自动切换节点触发 Claude 风控。
 
 ## 使用
 
 前提：面板设置 → 订阅中已开启订阅服务和 Clash。客户端列表的 Clash 按钮显示的是 `subClashURI` 加客户端的 `subId`。
 
-这个 fork 的默认设置已经开启"Clash 路由"，并且"Clash 路由规则"默认填的就是下面的远程 URL。新安装的面板直接生效；已经在设置页保存过的面板，数据库里存的是当时的值，需要手动改一次。
+这个 fork 的默认设置已经开启"Clash 路由"和"使用远程规则中的 DNS"（`subClashRemoteDNS`），并且"Clash 路由规则"默认填的就是下面的远程 URL，会同步下发模板中的 `dns`（含 Claude 域名走代理 DoH）与 `sniffer` 段。新安装的面板直接生效；已经在设置页保存过的面板，数据库里存的是当时的值，需要手动在「设置 → 订阅」改/开启一次。
 
-手动设置时，在面板设置 → 订阅中开启"Clash 路由"，然后在"Clash 路由规则"里二选一：
+手动设置时，在面板设置 → 订阅中开启"Clash 路由"（如需下发模板的 `dns`/`sniffer`，请同时开启"使用远程规则中的 DNS"），然后在"Clash 路由规则"里二选一：
 
-- **远程 URL（推荐）**：填 `https://raw.githubusercontent.com/agassiz/3x-ui/main/deploy/clash/acl4ssr-routing.yaml`。订阅服务会缓存 10 分钟，模板推送到 `main` 后 10 分钟内生效。远程方式只合并 `proxy-groups`、`rule-providers`、`rules`，`port`、`allow-lan` 等顶层设置由客户端自己决定。
+- **远程 URL（推荐）**：填 `https://raw.githubusercontent.com/agassiz/3x-ui/main/deploy/clash/acl4ssr-routing.yaml`。订阅服务会缓存 10 分钟，模板推送到 `main` 后 10 分钟内生效。远程方式默认合并 `proxy-groups`、`rule-providers`、`rules`，开启 `subClashRemoteDNS` 后还会同步合并 `dns` 与 `sniffer`；`port`、`allow-lan` 等顶层设置由客户端自己决定。
 - **粘贴内容**：顶层设置也会生效，但模板更新后需要重新粘贴。
 
 ## 同步更新
