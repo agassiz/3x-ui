@@ -211,7 +211,7 @@ var defaultValueMap = map[string]string{
 	"subClashURI":                 "",
 	"subClashEnableRouting":       "true",
 	"subClashRules":               "https://raw.githubusercontent.com/agassiz/3x-ui/main/deploy/clash/acl4ssr-routing.yaml",
-	"subClashRemoteDNS":           "false",
+	"subClashRemoteDNS":           "true",
 	"subJsonMux":                  "",
 	"subJsonRules":                "",
 	"subJsonRoutingRules":         "",
