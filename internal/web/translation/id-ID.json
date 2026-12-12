@@ -124,7 +124,6 @@
     "outbounds": "Outbound",
     "apiDocs": "Dokumentasi API",
     "donate": "Donasi",
-    "sponsors": "Sponsor",
     "hosts": "Host",
     "docs": "Dokumentasi",
     "openMenu": "Buka menu",
@@ -2875,15 +2874,6 @@
       "dragToReorder": "Seret untuk mengurutkan ulang {name}",
       "dialerProxyPlaceholder": "Masukkan tag outbound di sisi klien",
       "dialerProxyHint": "Masukkan tag outbound yang persis sama dengan konfigurasi akhir klien. Panel tidak membuat atau memvalidasi outbound tersebut. Kosongkan untuk menghapus nilai. Format langganan atau protokol yang tidak didukung mungkin tidak menyertakan opsi ini."
-    },
-    "sponsors": {
-      "title": "Sponsor",
-      "intro": "Perusahaan yang mendukung pengembangan 3X-UI. Tautan sponsor dibuka di tab baru.",
-      "become": "Jadi sponsor",
-      "tag": "Sponsor",
-      "visit": "Kunjungi",
-      "yourBrand": "Merek Anda di sini",
-      "yourBrandText": "Tampilkan perusahaan Anda kepada ribuan admin server yang membuka 3X-UI setiap hari."
     }
   },
   "tgbot": {

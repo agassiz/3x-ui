@@ -59,6 +59,14 @@ type HappError = 'too_long' | 'unavailable' | null;
 const HAPP_CRYPT5_PREFIX = 'happ://crypt5/';
 const HAPP_SETTINGS_PATH = '/settings?subscriptionTab=happ#subscription';
 
+function buildShadowrocketConfUrl(subUrl: string) {
+  return `${subUrl.replace(/\/+$/, '')}/shadowrocket.conf`;
+}
+
+function buildShadowrocketConfigImportUrl(subUrl: string) {
+  return `shadowrocket://config/add/${buildShadowrocketConfUrl(subUrl)}`;
+}
+
 function hasHappForbiddenCharacter(link: string) {
   return Array.from(link).some((character) => {
     const codePoint = character.codePointAt(0) ?? 0;
@@ -435,6 +443,16 @@ function ClientQrModalContent({
           />
         ),
       });
+      out.push({
+        key: 'shadowrocketConf',
+        label: `Shadowrocket ${t('pages.index.config')}`,
+        children: (
+          <QrPanel
+            value={buildShadowrocketConfigImportUrl(subLink)}
+            remark={`${client?.email || ''} — Shadowrocket ${t('pages.index.config')}`}
+          />
+        ),
+      });
     }
     if (subJsonLink) {
       out.push({
@@ -580,6 +598,7 @@ function ClientQrModalContent({
         )}
         {hasAnything && (
           <Collapse
+            destroyOnHidden
             activeKey={activeKey}
             onChange={(keys) =>
               setActiveKey(typeof keys === 'string' ? [keys] : (keys as string[]))

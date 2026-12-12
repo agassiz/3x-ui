@@ -124,7 +124,6 @@
     "outbounds": "Giden Bağlantılar",
     "apiDocs": "API Belgeleri",
     "donate": "Bağış Yap",
-    "sponsors": "Sponsorlar",
     "hosts": "Host'lar",
     "docs": "Belgeler",
     "openMenu": "Menüyü aç",
@@ -2875,15 +2874,6 @@
       "dragToReorder": "{name} öğesini yeniden sıralamak için sürükleyin",
       "dialerProxyPlaceholder": "İstemci tarafındaki outbound etiketini girin",
       "dialerProxyHint": "İstemcinin son yapılandırmasındaki outbound etiketini aynen girin. Panel bu outbound'u oluşturmaz veya doğrulamaz. Değeri kaldırmak için boş bırakın. Desteklenmeyen abonelik biçimleri veya protokoller bu seçeneği içermeyebilir."
-    },
-    "sponsors": {
-      "title": "Sponsorlar",
-      "intro": "3X-UI geliştirmesini destekleyen şirketler. Sponsor bağlantıları yeni sekmede açılır.",
-      "become": "Sponsor ol",
-      "tag": "Sponsor",
-      "visit": "Ziyaret et",
-      "yourBrand": "Markanız burada",
-      "yourBrandText": "Şirketinizi her gün 3X-UI açan binlerce sunucu yöneticisinin önüne çıkarın."
     }
   },
   "tgbot": {

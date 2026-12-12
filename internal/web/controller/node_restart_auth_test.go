@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/crypto"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/global"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/agassiz/3x-ui/v3/internal/database"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/crypto"
+	"github.com/agassiz/3x-ui/v3/internal/web/entity"
+	"github.com/agassiz/3x-ui/v3/internal/web/global"
+	"github.com/agassiz/3x-ui/v3/internal/web/service"
 )
 
 func TestPanelRestartScopeAndDelayedHook(t *testing.T) {

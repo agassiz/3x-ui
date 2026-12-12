@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec/nodepb"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec/nodepb"
 )
 
 func isInboundConfigPush(method, path string) bool {

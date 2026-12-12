@@ -19,9 +19,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	panelruntime "github.com/mhsanaei/3x-ui/v3/internal/web/runtime"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	panelruntime "github.com/agassiz/3x-ui/v3/internal/web/runtime"
+	"github.com/agassiz/3x-ui/v3/internal/xray"
 )
 
 func TestDepletionCutoffAcrossTwoNodes(t *testing.T) {

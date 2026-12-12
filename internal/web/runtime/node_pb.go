@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/inboundmove"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec/nodepb"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/agassiz/3x-ui/v3/internal/database/inboundmove"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec/nodepb"
+	"github.com/agassiz/3x-ui/v3/internal/web/entity"
+	"github.com/agassiz/3x-ui/v3/internal/xray"
 )
 
 func ClientTrafficToProto(c xray.ClientTraffic) *nodepb.ClientTraffic {

@@ -654,4 +654,14 @@ describe('ClientQrModal Happ presentation', () => {
     expect(actionButton('Retry').disabled).toBe(false);
     expect(screen.queryByTestId('qr-panel-value')).toBeNull();
   });
+
+  it('offers a scannable Shadowrocket config QR code item', async () => {
+    renderSubject();
+    await settleSubLinks();
+
+    fireEvent.click(screen.getByText('Shadowrocket Config'));
+    expect(
+      await screen.findByText(`shadowrocket://config/add/${STANDARD_LINK}/shadowrocket.conf`),
+    ).toBeTruthy();
+  });
 });

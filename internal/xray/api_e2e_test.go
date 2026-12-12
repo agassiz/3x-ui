@@ -13,7 +13,7 @@ import (
 
 	statsService "github.com/xtls/xray-core/app/stats/command"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/testport"
+	"github.com/agassiz/3x-ui/v3/internal/testport"
 )
 
 // TestXrayAPI_E2E exercises the gRPC hot-apply surface (outbounds, inbounds,

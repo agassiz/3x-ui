@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/testport"
+	"github.com/agassiz/3x-ui/v3/internal/testport"
 )
 
 func probePort(t *testing.T) int {

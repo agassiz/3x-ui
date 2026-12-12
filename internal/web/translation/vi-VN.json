@@ -124,7 +124,6 @@
     "outbounds": "Outbound",
     "apiDocs": "Tài liệu API",
     "donate": "Quyên góp",
-    "sponsors": "Nhà tài trợ",
     "hosts": "Hosts",
     "docs": "Tài liệu",
     "openMenu": "Mở menu",
@@ -2875,15 +2874,6 @@
       "dragToReorder": "Kéo để sắp xếp lại {name}",
       "dialerProxyPlaceholder": "Nhập thẻ outbound phía máy khách",
       "dialerProxyHint": "Nhập chính xác thẻ outbound trong cấu hình cuối cùng của máy khách. Bảng điều khiển không tạo hoặc xác thực outbound này. Để trống để bỏ thiết lập. Định dạng đăng ký hoặc giao thức không được hỗ trợ có thể không mang theo tùy chọn này."
-    },
-    "sponsors": {
-      "title": "Nhà tài trợ",
-      "intro": "Các công ty hỗ trợ phát triển 3X-UI. Liên kết tài trợ mở trong tab mới.",
-      "become": "Trở thành nhà tài trợ",
-      "tag": "Tài trợ",
-      "visit": "Truy cập",
-      "yourBrand": "Thương hiệu của bạn ở đây",
-      "yourBrandText": "Đưa công ty bạn đến hàng nghìn quản trị viên máy chủ mở 3X-UI mỗi ngày."
     }
   },
   "tgbot": {

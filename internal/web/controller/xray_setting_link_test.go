@@ -10,7 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/web/locale"
+	"github.com/agassiz/3x-ui/v3/internal/web/locale"
 )
 
 func postParseOutboundLink(t *testing.T, link string) (success bool, msg string, obj map[string]any) {

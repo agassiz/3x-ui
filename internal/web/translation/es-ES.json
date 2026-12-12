@@ -124,7 +124,6 @@
     "outbounds": "Salidas",
     "apiDocs": "Documentación de la API",
     "donate": "Donar",
-    "sponsors": "Patrocinadores",
     "hosts": "Hosts",
     "docs": "Documentación",
     "openMenu": "Abrir menú",
@@ -2875,15 +2874,6 @@
       "dragToReorder": "Arrastra para reordenar {name}",
       "dialerProxyPlaceholder": "Introduce la etiqueta del outbound del cliente",
       "dialerProxyHint": "Introduce la etiqueta exacta del outbound en la configuración final del cliente. El panel no crea ni valida ese outbound. Deja el campo vacío para quitar el valor. Algunos formatos de suscripción o protocolos pueden omitir esta opción."
-    },
-    "sponsors": {
-      "title": "Patrocinadores",
-      "intro": "Empresas que apoyan el desarrollo de 3X-UI. Los enlaces patrocinados se abren en una pestaña nueva.",
-      "become": "Hazte patrocinador",
-      "tag": "Patrocinador",
-      "visit": "Visitar",
-      "yourBrand": "Tu marca aquí",
-      "yourBrandText": "Muestra tu empresa a miles de administradores de servidores que abren 3X-UI cada día."
     }
   },
   "tgbot": {

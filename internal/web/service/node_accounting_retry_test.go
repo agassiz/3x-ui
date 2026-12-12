@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
+	"github.com/agassiz/3x-ui/v3/internal/database"
 )
 
 func TestNodeAccountingCommitClassification(t *testing.T) {

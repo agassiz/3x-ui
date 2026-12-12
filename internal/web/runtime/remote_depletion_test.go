@@ -10,7 +10,7 @@ import (
 	"net/http/httptrace"
 	"testing"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec"
 )
 
 func TestRemoteLegacyDepletionCutoffWireContract(t *testing.T) {

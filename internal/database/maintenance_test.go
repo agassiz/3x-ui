@@ -15,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"gorm.io/gorm"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/testpg"
+	"github.com/agassiz/3x-ui/v3/internal/testpg"
 )
 
 func TestMaintenanceLockHelper(t *testing.T) {

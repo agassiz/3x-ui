@@ -9,7 +9,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec/nodepb"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec/nodepb"
 )
 
 func TestServerStatusProtoRoundTripAndTelemetryParity(t *testing.T) {
