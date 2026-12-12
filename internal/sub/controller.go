@@ -549,6 +549,7 @@ func (a *SUBController) subs(c *gin.Context) {
 	subReq.subscriptionBody = true
 	subReq.omitServerDescription = !IsHappClient(userAgent) && !IsIncyClient(userAgent)
 	subReq.ss2022Base64Userinfo = IsShadowrocketClient(userAgent)
+	subReq.shadowrocketClient = subReq.ss2022Base64Userinfo
 	subs, _, _, traffic, err := subReq.getSubs(subId)
 	if err != nil || subs == nil {
 		writeSubError(c, err)
@@ -953,11 +954,15 @@ func (a *SUBController) subClash(c *gin.Context, legacy bool) {
 }
 
 func (a *SUBController) serveClashBody(c *gin.Context, rawDownload bool, legacy bool) bool {
+	if !strings.Contains(strings.ToLower(strings.Join(c.Writer.Header().Values("Vary"), ",")), "user-agent") {
+		c.Writer.Header().Add("Vary", "User-Agent")
+	}
 	subId := c.Param("subid")
 	scheme, host, hostWithPort, _ := a.subService.ResolveRequest(c)
 	observation := a.fetchCursors.observe(subId)
 	clashService := *a.subClashService
 	clashService.SubService = a.subClashService.SubService.ForWireguardDevice(c.Query("wgDevice"))
+	clashService.shadowrocketClient = IsShadowrocketClient(c.GetHeader("User-Agent"))
 	clashSub, header, err := clashService.getClash(subId, host, legacy, observation)
 	if err != nil {
 		if errors.Is(err, errNoLegacyClashProxies) {

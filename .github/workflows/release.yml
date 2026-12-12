@@ -94,10 +94,13 @@ jobs:
           export CC=$(realpath "$(find "$TOOLCHAIN_DIR/bin" -name '*-gcc.br_real' -type f -executable | head -n1)")
           [ -z "$CC" ] && { echo "No gcc.br_real found in $TOOLCHAIN_DIR/bin" >&2; exit 1; }
           cd -
-          # Stamp the commit into per-commit (dev channel) builds only; tagged
-          # stable releases stay unstamped so config.IsDevBuild() returns false.
+          # Stamp buildVersion on tagged releases so binary version always matches
+          # the Git tag; stamp buildCommit/buildDate only on per-commit dev builds
+          # so config.IsDevBuild() stays false for tagged releases.
           LDFLAGS="-w -s -linkmode external -extldflags '-static'"
-          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            LDFLAGS="$LDFLAGS -X github.com/agassiz/3x-ui/v3/internal/config.buildVersion=${GITHUB_REF#refs/tags/v}"
+          elif [[ "$GITHUB_REF" != refs/tags/* ]]; then
             LDFLAGS="$LDFLAGS -X github.com/agassiz/3x-ui/v3/internal/config.buildCommit=${GITHUB_SHA::8} -X github.com/agassiz/3x-ui/v3/internal/config.buildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           fi
           go build -buildvcs=true -ldflags "$LDFLAGS" -o xui-release -v .
@@ -262,13 +265,20 @@ jobs:
           gcc --version
 
           # Version info + manifest resource: a bare stripped Go exe scores high on AV heuristics.
-          PANEL_VERSION=$(tr -d '[:space:]' < internal/config/version)
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            PANEL_VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            PANEL_VERSION=$(tr -d '[:space:]' < internal/config/version)
+          fi
           go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64 \
             --product-version "$PANEL_VERSION" --file-version "$PANEL_VERSION"
 
-          # Stamp the commit into per-commit (dev channel) builds only.
+          # Stamp buildVersion on tagged releases; stamp buildCommit/buildDate
+          # into per-commit (dev channel) builds only.
           LDFLAGS="-w -s"
-          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            LDFLAGS="$LDFLAGS -X github.com/agassiz/3x-ui/v3/internal/config.buildVersion=${PANEL_VERSION}"
+          elif [[ "$GITHUB_REF" != refs/tags/* ]]; then
             LDFLAGS="$LDFLAGS -X github.com/agassiz/3x-ui/v3/internal/config.buildCommit=${GITHUB_SHA:0:8} -X github.com/agassiz/3x-ui/v3/internal/config.buildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           fi
           go build -buildvcs=true -ldflags "$LDFLAGS" -o xui-release.exe -v .
