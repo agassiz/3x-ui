@@ -1,9 +1,11 @@
 package sub
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	yaml "github.com/goccy/go-yaml"
@@ -125,5 +127,68 @@ func TestACL4SSRRoutingTemplateMergesAsRemoteSource(t *testing.T) {
 	}
 	if _, ok := baseWithDNS["sniffer"].(map[string]any); !ok {
 		t.Fatalf("merged sniffer = %T, want map[string]any", baseWithDNS["sniffer"])
+	}
+}
+
+func TestShadowrocketACL4SSRConfMatchesShippedTemplate(t *testing.T) {
+	shipped, err := os.ReadFile(filepath.Join("..", "..", "deploy", "shadowrocket", "acl4ssr.conf"))
+	if err != nil {
+		t.Fatalf("read shipped shadowrocket template: %v", err)
+	}
+	if !bytes.Equal(shipped, shadowrocketACL4SSRConf) {
+		t.Fatal("embedded shadowrocket_acl4ssr.conf differs from deploy/shadowrocket/acl4ssr.conf")
+	}
+
+	conf := string(shipped)
+	for _, want := range []string{
+		"[General]",
+		"dns-server = https://1.1.1.1/dns-query#proxy=PROXY,https://8.8.8.8/dns-query#proxy=PROXY",
+		"direct-dns-server = https://doh.pub/dns-query",
+		"block-quic = all-proxy",
+		"ipv6 = false",
+		"[Proxy Group]",
+		"[Rule]",
+		"DOMAIN-SUFFIX,claude.ai,🤖Claude",
+		"GEOIP,CN,🎯 全球直连",
+	} {
+		if !strings.Contains(conf, want) {
+			t.Fatalf("shadowrocket conf missing %q", want)
+		}
+	}
+
+	groupPos := 0
+	for _, group := range acl4ssrGroupNames {
+		prefix := group + " = "
+		idx := strings.Index(conf[groupPos:], prefix)
+		if idx < 0 {
+			t.Fatalf("shadowrocket conf missing group %q in order after offset %d", group, groupPos)
+		}
+		groupPos += idx + len(prefix)
+	}
+	for line := range strings.SplitSeq(conf, "\n") {
+		if strings.HasPrefix(line, "🤖Claude = ") && strings.Contains(line, "♻️ 自动选择") {
+			t.Fatalf("🤖Claude group must not auto-switch: %s", line)
+		}
+	}
+
+	clashRaw := readACL4SSRTemplate(t)
+	var clashCfg map[string]any
+	if err := yaml.Unmarshal([]byte(clashRaw), &clashCfg); err != nil {
+		t.Fatalf("unmarshal clash template: %v", err)
+	}
+	providers, _ := clashCfg["rule-providers"].(map[string]any)
+	if len(providers) != 18 {
+		t.Fatalf("expected 18 rule-providers in clash template, got %d", len(providers))
+	}
+	for name, entry := range providers {
+		providerMap, _ := entry.(map[string]any)
+		urlStr, _ := providerMap["url"].(string)
+		if !strings.Contains(conf, "RULE-SET,"+urlStr+",") {
+			t.Fatalf("shadowrocket conf missing RULE-SET for %s (%s)", name, urlStr)
+		}
+	}
+	trimmed := strings.TrimSpace(conf)
+	if !strings.HasSuffix(trimmed, "FINAL,🐟 漏网之鱼") {
+		t.Fatalf("shadowrocket conf must end with FINAL,🐟 漏网之鱼")
 	}
 }

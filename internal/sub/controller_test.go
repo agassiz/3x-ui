@@ -1002,17 +1002,49 @@ func TestSubscriptionRealityFingerprintForShadowrocket(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	router := newSubscriptionTestRouter(subscriptionTestRouterConfig{})
 
+	t.Run("shadowrocket requesting /clash gets native base64 vless with safari26_3", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "http://sub.example.com/clash/s-sr", nil)
+		req.Header.Set("User-Agent", "Shadowrocket/3488 CFNetwork/1568 Darwin/24.0.0")
+		resp := httptest.NewRecorder()
+		router.ServeHTTP(resp, req)
+		if resp.Code != http.StatusOK {
+			t.Fatalf("status = %d, want 200; body=%s", resp.Code, resp.Body.String())
+		}
+		raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(resp.Body.String()))
+		if err != nil {
+			t.Fatalf("decode subscription body: %v (body=%s)", err, resp.Body.String())
+		}
+		u, err := url.Parse(strings.TrimSpace(string(raw)))
+		if err != nil {
+			t.Fatalf("parse link %q: %v", string(raw), err)
+		}
+		if u.Scheme != "vless" {
+			t.Fatalf("scheme = %q, want vless", u.Scheme)
+		}
+		if got := u.Query().Get("fp"); got != "safari26_3" {
+			t.Fatalf("fp = %q, want safari26_3 (link=%s)", got, string(raw))
+		}
+		if got := u.Query().Get("support-x25519mlkem768"); got != "true" {
+			t.Fatalf("support-x25519mlkem768 = %q, want true (link=%s)", got, string(raw))
+		}
+		vary := strings.ToLower(strings.Join(resp.Header().Values("Vary"), ","))
+		if !strings.Contains(vary, "user-agent") {
+			t.Fatalf("Vary header = %q, want User-Agent", vary)
+		}
+	})
+
 	clashCases := []struct {
 		name      string
+		path      string
 		userAgent string
 		wantFP    string
 	}{
-		{name: "shadowrocket clash gets safari26_3", userAgent: "Shadowrocket/3488 CFNetwork/1568 Darwin/24.0.0", wantFP: "client-fingerprint: safari26_3"},
-		{name: "clash-verge keeps chrome", userAgent: "clash-verge/v2.2.0", wantFP: "client-fingerprint: chrome"},
+		{name: "shadowrocket explicit raw clash view keeps safari26_3", path: "/clash/s-sr?view=raw", userAgent: "Shadowrocket/3488 CFNetwork/1568 Darwin/24.0.0", wantFP: "client-fingerprint: safari26_3"},
+		{name: "clash-verge keeps chrome", path: "/clash/s-sr", userAgent: "clash-verge/v2.2.0", wantFP: "client-fingerprint: chrome"},
 	}
 	for _, tc := range clashCases {
 		t.Run(tc.name, func(t *testing.T) {
-			req := httptest.NewRequest(http.MethodGet, "http://sub.example.com/clash/s-sr", nil)
+			req := httptest.NewRequest(http.MethodGet, "http://sub.example.com"+tc.path, nil)
 			req.Header.Set("User-Agent", tc.userAgent)
 			resp := httptest.NewRecorder()
 			router.ServeHTTP(resp, req)
@@ -1063,4 +1095,94 @@ func TestSubscriptionRealityFingerprintForShadowrocket(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestShadowrocketConfEndpoint(t *testing.T) {
+	seedSubDB(t)
+	seedSubInbound(t, "s-sr", "sr-conf", 37141, 1, `{"network":"tcp","security":"none"}`)
+	gin.SetMode(gin.TestMode)
+	router := newSubscriptionTestRouter(subscriptionTestRouterConfig{})
+
+	for _, tc := range []struct {
+		name   string
+		path   string
+		accept string
+	}{
+		{name: "sub format=shadowrocket", path: "/sub/s-sr?format=shadowrocket"},
+		{name: "sub format=shadowrocket-conf", path: "/sub/s-sr?format=shadowrocket-conf"},
+		{name: "clash format=shadowrocket with browser accept", path: "/clash/s-sr?format=shadowrocket", accept: "text/html"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "http://sub.example.com"+tc.path, nil)
+			if tc.accept != "" {
+				req.Header.Set("Accept", tc.accept)
+			}
+			resp := httptest.NewRecorder()
+			router.ServeHTTP(resp, req)
+			if resp.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200; body=%s", resp.Code, resp.Body.String())
+			}
+			if got := resp.Header().Get("Content-Type"); got != "text/plain; charset=utf-8" {
+				t.Fatalf("Content-Type = %q, want text/plain; charset=utf-8", got)
+			}
+			if got := resp.Header().Get("Content-Disposition"); got != `attachment; filename="acl4ssr.conf"` {
+				t.Fatalf("Content-Disposition = %q", got)
+			}
+			if resp.Body.String() != string(shadowrocketACL4SSRConf) {
+				t.Fatal("returned body does not match embedded shadowrocket_acl4ssr.conf")
+			}
+		})
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "http://sub.example.com/sub/does-not-exist?format=shadowrocket", nil)
+	resp := httptest.NewRecorder()
+	router.ServeHTTP(resp, req)
+	if resp.Code != http.StatusNotFound {
+		t.Fatalf("unknown subId status = %d, want 404", resp.Code)
+	}
+}
+
+func TestStandardSubscriptionAutoDetectsClashAndShadowrocket(t *testing.T) {
+	seedSubDB(t)
+	stream := `{"network":"tcp","security":"reality","tcpSettings":{"header":{"type":"none"}},"realitySettings":{"serverNames":["www.cloudflare.com"],"shortIds":["abcd"],"settings":{"publicKey":"PBKvalue","fingerprint":"chrome"}}}`
+	seedSubInbound(t, "s-sr", "sr-auto", 37141, 1, stream)
+	gin.SetMode(gin.TestMode)
+	router := newSubscriptionTestRouter(subscriptionTestRouterConfig{clashAutoDetect: true})
+
+	t.Run("clash-verge receives Clash YAML", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "http://sub.example.com/sub/s-sr", nil)
+		req.Header.Set("User-Agent", "clash-verge/v2.2.0")
+		resp := httptest.NewRecorder()
+		router.ServeHTTP(resp, req)
+		if resp.Code != http.StatusOK {
+			t.Fatalf("status = %d, want 200; body=%s", resp.Code, resp.Body.String())
+		}
+		if got := resp.Header().Get("Content-Type"); got != "application/yaml; charset=utf-8" {
+			t.Fatalf("Content-Type = %q, want Clash YAML", got)
+		}
+		if !strings.Contains(resp.Body.String(), "client-fingerprint: chrome") {
+			t.Fatalf("Clash YAML missing chrome fingerprint:\n%s", resp.Body.String())
+		}
+	})
+
+	t.Run("Shadowrocket receives native base64 vless with safari26_3", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "http://sub.example.com/sub/s-sr", nil)
+		req.Header.Set("User-Agent", "Shadowrocket/3488 CFNetwork/1568 Darwin/24.0.0")
+		resp := httptest.NewRecorder()
+		router.ServeHTTP(resp, req)
+		if resp.Code != http.StatusOK {
+			t.Fatalf("status = %d, want 200; body=%s", resp.Code, resp.Body.String())
+		}
+		raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(resp.Body.String()))
+		if err != nil {
+			t.Fatalf("decode subscription body: %v", err)
+		}
+		u, err := url.Parse(strings.TrimSpace(string(raw)))
+		if err != nil {
+			t.Fatalf("parse link %q: %v", string(raw), err)
+		}
+		if got := u.Query().Get("fp"); got != "safari26_3" {
+			t.Fatalf("fp = %q, want safari26_3 (link=%s)", got, string(raw))
+		}
+	})
 }

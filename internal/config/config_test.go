@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -35,24 +36,28 @@ func TestGetBaseVersion(t *testing.T) {
 
 	buildCommit = ""
 	buildVersion = ""
-	if got := GetBaseVersion(); got != "3.12.2" {
-		t.Fatalf("embedded fallback: GetBaseVersion = %q, want %q", got, "3.12.2")
+	wantEmbedded := strings.TrimSpace(version)
+	if wantEmbedded == "" {
+		t.Fatal("embedded version is empty")
+	}
+	if got := GetBaseVersion(); got != wantEmbedded {
+		t.Fatalf("embedded fallback: GetBaseVersion = %q, want %q", got, wantEmbedded)
 	}
 
-	buildVersion = "3.12.3"
-	if got := GetBaseVersion(); got != "3.12.3" {
-		t.Fatalf("injected version: GetBaseVersion = %q, want %q", got, "3.12.3")
+	buildVersion = "9.9.9"
+	if got := GetBaseVersion(); got != "9.9.9" {
+		t.Fatalf("injected version: GetBaseVersion = %q, want %q", got, "9.9.9")
 	}
 	if IsDevBuild() {
 		t.Fatal("IsDevBuild = true when only buildVersion is set, want false")
 	}
-	if got := GetPanelVersion(); got != "3.12.3" {
-		t.Fatalf("GetPanelVersion = %q, want %q", got, "3.12.3")
+	if got := GetPanelVersion(); got != "9.9.9" {
+		t.Fatalf("GetPanelVersion = %q, want %q", got, "9.9.9")
 	}
 
-	buildVersion = "  v3.12.3 \n"
-	if got := GetBaseVersion(); got != "3.12.3" {
-		t.Fatalf("injected tag version: GetBaseVersion = %q, want %q", got, "3.12.3")
+	buildVersion = "  v9.9.9 \n"
+	if got := GetBaseVersion(); got != "9.9.9" {
+		t.Fatalf("injected tag version: GetBaseVersion = %q, want %q", got, "9.9.9")
 	}
 }
 

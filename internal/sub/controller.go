@@ -504,15 +504,43 @@ func dedupeEmails(emails []string) []string {
 	return out
 }
 
+func (a *SUBController) maybeServeShadowrocketConf(c *gin.Context) bool {
+	if !isShadowrocketConfFormat(c.Query("format")) {
+		return false
+	}
+	subId := c.Param("subid")
+	_, host, _, _ := a.subService.ResolveRequest(c)
+	subReq := a.subService.ForRequest(host)
+	subReq.subscriptionBody = false
+	subs, _, _, _, err := subReq.getSubs(subId)
+	if err != nil || subs == nil {
+		writeSubError(c, err)
+		return true
+	}
+	c.Writer.Header().Set("Content-Disposition", `attachment; filename="acl4ssr.conf"`)
+	c.Data(http.StatusOK, "text/plain; charset=utf-8", shadowrocketACL4SSRConf)
+	logSubscriptionRoute(c.GetHeader("User-Agent"), "shadowrocket-conf")
+	return true
+}
+
+func ensureVaryUserAgent(c *gin.Context) {
+	if !strings.Contains(strings.ToLower(strings.Join(c.Writer.Header().Values("Vary"), ",")), "user-agent") {
+		c.Writer.Header().Add("Vary", "User-Agent")
+	}
+}
+
 // subs handles HTTP requests for subscription links, returning either HTML page or base64-encoded subscription data.
 func (a *SUBController) subs(c *gin.Context) {
 	userAgent := c.GetHeader("User-Agent")
 	requestedFormat := c.Query("format")
 	loon := strings.EqualFold(requestedFormat, "loon") ||
 		requestedFormat == "" && strings.HasPrefix(strings.ToLower(userAgent), "loon/")
-	c.Writer.Header().Add("Vary", "User-Agent")
+	ensureVaryUserAgent(c)
 	if a.maybeServeSubInfo(c) {
 		logSubscriptionRoute(userAgent, "info")
+		return
+	}
+	if a.maybeServeShadowrocketConf(c) {
 		return
 	}
 	if !loon && a.maybeServeSubPage(c, subPageFormatRaw) {
@@ -536,6 +564,10 @@ func (a *SUBController) subs(c *gin.Context) {
 		logSubscriptionRoute(userAgent, "json")
 		return
 	}
+	a.serveRawSub(c, userAgent, loon)
+}
+
+func (a *SUBController) serveRawSub(c *gin.Context, userAgent string, loon bool) {
 	if loon {
 		logSubscriptionRoute(userAgent, "loon")
 	} else {
@@ -933,6 +965,10 @@ func (a *SUBController) subClashLegacy(c *gin.Context) {
 }
 
 func (a *SUBController) subClash(c *gin.Context, legacy bool) {
+	ensureVaryUserAgent(c)
+	if a.maybeServeShadowrocketConf(c) {
+		return
+	}
 	if strings.EqualFold(c.Query("view"), "raw") {
 		if !a.enforceHwid(c, hwidClash) {
 			return
@@ -945,6 +981,14 @@ func (a *SUBController) subClash(c *gin.Context, legacy bool) {
 	if a.maybeServeSubPage(c, subPageFormatClash) {
 		return
 	}
+	userAgent := c.GetHeader("User-Agent")
+	if !legacy && IsShadowrocketClient(userAgent) {
+		if !a.enforceHwid(c, hwidLinks) {
+			return
+		}
+		a.serveRawSub(c, userAgent, false)
+		return
+	}
 	if !a.enforceHwid(c, hwidClash) {
 		return
 	}
@@ -954,9 +998,7 @@ func (a *SUBController) subClash(c *gin.Context, legacy bool) {
 }
 
 func (a *SUBController) serveClashBody(c *gin.Context, rawDownload bool, legacy bool) bool {
-	if !strings.Contains(strings.ToLower(strings.Join(c.Writer.Header().Values("Vary"), ",")), "user-agent") {
-		c.Writer.Header().Add("Vary", "User-Agent")
-	}
+	ensureVaryUserAgent(c)
 	subId := c.Param("subid")
 	scheme, host, hostWithPort, _ := a.subService.ResolveRequest(c)
 	observation := a.fetchCursors.observe(subId)
