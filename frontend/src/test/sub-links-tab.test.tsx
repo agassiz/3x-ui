@@ -79,6 +79,22 @@ describe('SubLinksTab inline QR card', () => {
     expect(card.querySelector('.sub-qr-code svg')?.innerHTML).toBe(expectedQrMarkup(SUB_URL));
     expect(card.querySelector('.ant-segmented')).toBeNull();
   });
+
+  it('renders a Shadowrocket config row with download and scannable import QR', () => {
+    const view = renderWithProviders(
+      <SubLinksTab subUrl={SUB_URL} subJsonUrl="" subClashUrl="" format="raw" onCopy={vi.fn()} />,
+    );
+
+    const confUrl = `${SUB_URL}/shadowrocket.conf`;
+    const link = within(view.container).getByRole('link', { name: 'Shadowrocket Config' });
+    expect(link.getAttribute('href')).toBe(confUrl);
+
+    const row = link.closest('.sub-row') as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'QR' }));
+    expect(
+      within(document.body).getByDisplayValue(`shadowrocket://config/add/${confUrl}`),
+    ).toBeTruthy();
+  });
 });
 
 describe('SubConfigsTab row titles (#7198)', () => {

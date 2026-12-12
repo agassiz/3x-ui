@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
 )
 
 // maxExactJSONInt64 is the largest integer magnitude IEEE-754 float64 represents exactly.

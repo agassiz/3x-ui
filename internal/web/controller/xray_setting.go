@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	piaprotocol "github.com/mhsanaei/3x-ui/v3/internal/pia"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service/integration"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service/outbound"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	piaprotocol "github.com/agassiz/3x-ui/v3/internal/pia"
+	"github.com/agassiz/3x-ui/v3/internal/util/common"
+	"github.com/agassiz/3x-ui/v3/internal/util/json_util"
+	"github.com/agassiz/3x-ui/v3/internal/web/service"
+	"github.com/agassiz/3x-ui/v3/internal/web/service/integration"
+	"github.com/agassiz/3x-ui/v3/internal/web/service/outbound"
+	"github.com/agassiz/3x-ui/v3/internal/xray"
 
 	"github.com/gin-gonic/gin"
 )

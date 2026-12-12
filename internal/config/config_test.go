@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -22,6 +23,41 @@ func TestGetPanelVersion(t *testing.T) {
 	buildCommit = "1d1128cf945c4615efa05cf41ba7fa766e2ee428"
 	if got := GetPanelVersion(); got != "dev+1d1128cf" {
 		t.Fatalf("dev build (full sha): GetPanelVersion = %q, want %q", got, "dev+1d1128cf")
+	}
+}
+
+func TestGetBaseVersion(t *testing.T) {
+	origVersion := buildVersion
+	origCommit := buildCommit
+	t.Cleanup(func() {
+		buildVersion = origVersion
+		buildCommit = origCommit
+	})
+
+	buildCommit = ""
+	buildVersion = ""
+	wantEmbedded := strings.TrimSpace(version)
+	if wantEmbedded == "" {
+		t.Fatal("embedded version is empty")
+	}
+	if got := GetBaseVersion(); got != wantEmbedded {
+		t.Fatalf("embedded fallback: GetBaseVersion = %q, want %q", got, wantEmbedded)
+	}
+
+	buildVersion = "9.9.9"
+	if got := GetBaseVersion(); got != "9.9.9" {
+		t.Fatalf("injected version: GetBaseVersion = %q, want %q", got, "9.9.9")
+	}
+	if IsDevBuild() {
+		t.Fatal("IsDevBuild = true when only buildVersion is set, want false")
+	}
+	if got := GetPanelVersion(); got != "9.9.9" {
+		t.Fatalf("GetPanelVersion = %q, want %q", got, "9.9.9")
+	}
+
+	buildVersion = "  v9.9.9 \n"
+	if got := GetBaseVersion(); got != "9.9.9" {
+		t.Fatalf("injected tag version: GetBaseVersion = %q, want %q", got, "9.9.9")
 	}
 }
 

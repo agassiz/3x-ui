@@ -18,17 +18,17 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/goccy/go-json"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/amneziawg"
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/tuic"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/maskcompat"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/random"
-	wgutil "github.com/mhsanaei/3x-ui/v3/internal/util/wireguard"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/agassiz/3x-ui/v3/internal/amneziawg"
+	"github.com/agassiz/3x-ui/v3/internal/database"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/logger"
+	"github.com/agassiz/3x-ui/v3/internal/tuic"
+	"github.com/agassiz/3x-ui/v3/internal/util/common"
+	"github.com/agassiz/3x-ui/v3/internal/util/maskcompat"
+	"github.com/agassiz/3x-ui/v3/internal/util/random"
+	wgutil "github.com/agassiz/3x-ui/v3/internal/util/wireguard"
+	"github.com/agassiz/3x-ui/v3/internal/web/service"
+	"github.com/agassiz/3x-ui/v3/internal/xray"
 )
 
 // salamanderWarningSeen maps an inbound id to a digest of the setting names
@@ -55,6 +55,9 @@ type SubService struct {
 	// ss2022Base64Userinfo emits a Shadowsocks 2022 userinfo as base64url: Shadowrocket
 	// takes the percent-escapes of the SIP022 form literally (#7146).
 	ss2022Base64Userinfo bool
+	// shadowrocketClient defaults empty or "chrome" REALITY uTLS fingerprints to
+	// DefaultShadowrocketRealityFingerprint so Shadowrocket sends an X25519MLKEM768 ClientHello.
+	shadowrocketClient bool
 	// usageShown emits info once per subscription identity, including twins.
 	// PrepareForRequest resets this per-request state.
 	usageShown                 map[string]bool
@@ -1373,6 +1376,9 @@ func (s *SubService) genVmessLink(inbound *model.Inbound, email string) string {
 	if security == "reality" {
 		params := make(map[string]string)
 		applyShareRealityParams(stream, params, subKey(client))
+		if s.shadowrocketClient {
+			params["fp"] = shadowrocketRealityFingerprint(params["fp"])
+		}
 		delete(params, "security")
 		for key, value := range params {
 			obj[key] = value
@@ -1465,6 +1471,9 @@ func (s *SubService) genVlessLink(inbound *model.Inbound, email string) string {
 		applyShareTLSParams(stream, params)
 	case "reality":
 		applyShareRealityParams(stream, params, subKey(client))
+		if s.shadowrocketClient {
+			params["fp"] = shadowrocketRealityFingerprint(params["fp"])
+		}
 		params["support-x25519mlkem768"] = "true"
 	default:
 		params["security"] = "none"
@@ -1519,6 +1528,9 @@ func (s *SubService) genTrojanLink(inbound *model.Inbound, email string) string 
 		applyShareTLSParams(stream, params)
 	case "reality":
 		applyShareRealityParams(stream, params, subKey(client))
+		if s.shadowrocketClient {
+			params["fp"] = shadowrocketRealityFingerprint(params["fp"])
+		}
 		if streamNetwork == "tcp" && len(client.Flow) > 0 && !inbound.DisableFlow {
 			params["flow"] = client.Flow
 		}
