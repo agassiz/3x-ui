@@ -63,9 +63,12 @@ dns:
     - 223.5.5.5
     - 223.6.6.6
   nameserver:
-    - https://doh.pub/dns-query
-    - https://dns.alidns.com/dns-query
+    - "https://1.1.1.1/dns-query#🔰 节点选择"
+    - "https://8.8.8.8/dns-query#🔰 节点选择"
   nameserver-policy:
+    "geosite:cn,private":
+      - "https://doh.pub/dns-query#DIRECT"
+      - "https://dns.alidns.com/dns-query#DIRECT"
     "geosite:anthropic":
       - "https://1.1.1.1/dns-query#🤖Claude"
       - "https://8.8.8.8/dns-query#🤖Claude"

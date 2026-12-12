@@ -94,9 +94,31 @@ func TestACL4SSRRoutingTemplateMergesAsRemoteSource(t *testing.T) {
 	if !ok {
 		t.Fatalf("merged dns = %T, want map[string]any", baseWithDNS["dns"])
 	}
+	nameservers, ok := asAnySlice(dnsCfg["nameserver"])
+	if !ok {
+		t.Fatalf("merged dns nameserver = %T, want slice", dnsCfg["nameserver"])
+	}
+	wantNameservers := []any{
+		"https://1.1.1.1/dns-query#🔰 节点选择",
+		"https://8.8.8.8/dns-query#🔰 节点选择",
+	}
+	if !reflect.DeepEqual(nameservers, wantNameservers) {
+		t.Fatalf("merged dns nameserver = %v, want %v", nameservers, wantNameservers)
+	}
 	policy, ok := dnsCfg["nameserver-policy"].(map[string]any)
 	if !ok {
 		t.Fatalf("merged dns nameserver-policy = %T, want map[string]any", dnsCfg["nameserver-policy"])
+	}
+	cnPolicy, ok := asAnySlice(policy["geosite:cn,private"])
+	if !ok {
+		t.Fatalf("merged dns nameserver-policy[geosite:cn,private] = %T, want slice", policy["geosite:cn,private"])
+	}
+	wantCNPolicy := []any{
+		"https://doh.pub/dns-query#DIRECT",
+		"https://dns.alidns.com/dns-query#DIRECT",
+	}
+	if !reflect.DeepEqual(cnPolicy, wantCNPolicy) {
+		t.Fatalf("merged dns nameserver-policy[geosite:cn,private] = %v, want %v", cnPolicy, wantCNPolicy)
 	}
 	if _, exists := policy["geosite:anthropic"]; !exists {
 		t.Fatal("merged dns nameserver-policy missing geosite:anthropic")

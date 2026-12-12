@@ -44,7 +44,7 @@
 
 前提：面板设置 → 订阅中已开启订阅服务和 Clash。客户端列表的 Clash 按钮显示的是 `subClashURI` 加客户端的 `subId`。
 
-这个 fork 的默认设置已经开启"Clash 路由"和"使用远程规则中的 DNS"（`subClashRemoteDNS`），并且"Clash 路由规则"默认填的就是下面的远程 URL，会同步下发模板中的 `dns`（含 Claude 域名走代理 DoH）与 `sniffer` 段。新安装的面板直接生效；已经在设置页保存过的面板，数据库里存的是当时的值，需要手动在「设置 → 订阅」改/开启一次。
+这个 fork 的默认设置已经开启"Clash 路由"和"使用远程规则中的 DNS"（`subClashRemoteDNS`），并且"Clash 路由规则"默认填的就是下面的远程 URL，会同步下发模板中的 `dns`（默认海外域名走代理海外 DoH、`geosite:cn,private` 直连国内 DoH、Claude 域名走独立 `#🤖Claude` DoH）与 `sniffer` 段。新安装的面板直接生效；已经在设置页保存过的面板，数据库里存的是当时的值，需要手动在「设置 → 订阅」改/开启一次。
 
 手动设置时，在面板设置 → 订阅中开启"Clash 路由"（如需下发模板的 `dns`/`sniffer`，请同时开启"使用远程规则中的 DNS"），然后在"Clash 路由规则"里二选一：
 

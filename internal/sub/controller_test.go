@@ -994,3 +994,73 @@ func TestSubs_SS2022UserinfoFollowsTheClient(t *testing.T) {
 		})
 	}
 }
+
+func TestSubscriptionRealityFingerprintForShadowrocket(t *testing.T) {
+	seedSubDB(t)
+	stream := `{"network":"tcp","security":"reality","tcpSettings":{"header":{"type":"none"}},"realitySettings":{"serverNames":["www.cloudflare.com"],"shortIds":["abcd"],"settings":{"publicKey":"PBKvalue","fingerprint":"chrome"}}}`
+	seedSubInbound(t, "s-sr", "sr-reality", 37141, 1, stream)
+	gin.SetMode(gin.TestMode)
+	router := newSubscriptionTestRouter(subscriptionTestRouterConfig{})
+
+	clashCases := []struct {
+		name      string
+		userAgent string
+		wantFP    string
+	}{
+		{name: "shadowrocket clash gets safari26_3", userAgent: "Shadowrocket/3488 CFNetwork/1568 Darwin/24.0.0", wantFP: "client-fingerprint: safari26_3"},
+		{name: "clash-verge keeps chrome", userAgent: "clash-verge/v2.2.0", wantFP: "client-fingerprint: chrome"},
+	}
+	for _, tc := range clashCases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "http://sub.example.com/clash/s-sr", nil)
+			req.Header.Set("User-Agent", tc.userAgent)
+			resp := httptest.NewRecorder()
+			router.ServeHTTP(resp, req)
+			if resp.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200; body=%s", resp.Code, resp.Body.String())
+			}
+			body := resp.Body.String()
+			if !strings.Contains(body, tc.wantFP) {
+				t.Fatalf("clash body missing %q:\n%s", tc.wantFP, body)
+			}
+			if !strings.Contains(body, "support-x25519mlkem768: true") {
+				t.Fatalf("clash body missing support-x25519mlkem768:\n%s", body)
+			}
+			vary := strings.ToLower(strings.Join(resp.Header().Values("Vary"), ","))
+			if !strings.Contains(vary, "user-agent") {
+				t.Fatalf("Vary header = %q, want User-Agent", vary)
+			}
+		})
+	}
+
+	rawCases := []struct {
+		name      string
+		userAgent string
+		wantFP    string
+	}{
+		{name: "shadowrocket raw gets safari26_3", userAgent: "Shadowrocket/3488", wantFP: "safari26_3"},
+		{name: "v2rayN raw keeps chrome", userAgent: "v2rayN/7.0", wantFP: "chrome"},
+	}
+	for _, tc := range rawCases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "http://sub.example.com/sub/s-sr", nil)
+			req.Header.Set("User-Agent", tc.userAgent)
+			resp := httptest.NewRecorder()
+			router.ServeHTTP(resp, req)
+			if resp.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200; body=%s", resp.Code, resp.Body.String())
+			}
+			raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(resp.Body.String()))
+			if err != nil {
+				t.Fatalf("decode subscription body: %v", err)
+			}
+			u, err := url.Parse(strings.TrimSpace(string(raw)))
+			if err != nil {
+				t.Fatalf("parse link %q: %v", string(raw), err)
+			}
+			if got := u.Query().Get("fp"); got != tc.wantFP {
+				t.Fatalf("fp = %q, want %q (link=%s)", got, tc.wantFP, string(raw))
+			}
+		})
+	}
+}

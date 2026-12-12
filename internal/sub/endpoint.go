@@ -132,6 +132,9 @@ func (s *SubService) buildEndpointLinks(
 		dropBaseRealityParams(nextParams, baseSecurity, securityToApply)
 		applyEndpointTLSParams(e, nextParams, securityToApply)
 		applyEndpointRealityParams(e, nextParams, securityToApply)
+		if s.shadowrocketClient && securityToApply == "reality" {
+			nextParams["fp"] = shadowrocketRealityFingerprint(nextParams["fp"])
+		}
 		applyEndpointHostPath(e, nextParams)
 		applyEndpointFinalMask(e, nextParams)
 		applyEndpointAllowInsecure(e, nextParams, securityToApply)

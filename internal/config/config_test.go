@@ -25,6 +25,37 @@ func TestGetPanelVersion(t *testing.T) {
 	}
 }
 
+func TestGetBaseVersion(t *testing.T) {
+	origVersion := buildVersion
+	origCommit := buildCommit
+	t.Cleanup(func() {
+		buildVersion = origVersion
+		buildCommit = origCommit
+	})
+
+	buildCommit = ""
+	buildVersion = ""
+	if got := GetBaseVersion(); got != "3.12.2" {
+		t.Fatalf("embedded fallback: GetBaseVersion = %q, want %q", got, "3.12.2")
+	}
+
+	buildVersion = "3.12.3"
+	if got := GetBaseVersion(); got != "3.12.3" {
+		t.Fatalf("injected version: GetBaseVersion = %q, want %q", got, "3.12.3")
+	}
+	if IsDevBuild() {
+		t.Fatal("IsDevBuild = true when only buildVersion is set, want false")
+	}
+	if got := GetPanelVersion(); got != "3.12.3" {
+		t.Fatalf("GetPanelVersion = %q, want %q", got, "3.12.3")
+	}
+
+	buildVersion = "  v3.12.3 \n"
+	if got := GetBaseVersion(); got != "3.12.3" {
+		t.Fatalf("injected tag version: GetBaseVersion = %q, want %q", got, "3.12.3")
+	}
+}
+
 func TestGetPortOverride(t *testing.T) {
 	tests := []struct {
 		name       string

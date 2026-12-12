@@ -19,10 +19,11 @@ import (
 )
 
 type SubClashService struct {
-	enableRouting  bool
-	clashRules     string
-	clashRemoteDNS bool
-	SubService     *SubService
+	enableRouting      bool
+	clashRules         string
+	clashRemoteDNS     bool
+	shadowrocketClient bool
+	SubService         *SubService
 }
 
 var errNoLegacyClashProxies = errors.New("no Clash for Windows-compatible proxies found; use the Mihomo subscription for modern proxy types")
@@ -973,17 +974,21 @@ func (s *SubClashService) buildAmneziaWGProxy(subReq *SubService, inbound *model
 //
 // Returns nil if no non-trivial fields are present.
 func buildXhttpClashOpts(xhttp map[string]any) map[string]any {
+	return buildXhttpClashOptsForClient(xhttp, false)
+}
+
+func buildXhttpClashOptsForClient(xhttp map[string]any, shadowrocketClient bool) map[string]any {
 	opts := xhttpClashRequestOpts(xhttp)
 	if down, ok := xhttp["downloadSettings"].(map[string]any); ok {
 		if opts == nil {
 			opts = map[string]any{}
 		}
-		opts["download-settings"] = xhttpClashDownload(down)
+		opts["download-settings"] = xhttpClashDownload(down, shadowrocketClient)
 	}
 	return opts
 }
 
-func xhttpClashDownload(down map[string]any) map[string]any {
+func xhttpClashDownload(down map[string]any, shadowrocketClient bool) map[string]any {
 	// Mihomo inherits omitted download values from the upload. Xray builds
 	// an independent stream, including certificate verification and REALITY.
 	ds := map[string]any{
@@ -1020,7 +1025,10 @@ func xhttpClashDownload(down map[string]any) map[string]any {
 		}
 	}
 	if security == "reality" {
-		if ds["client-fingerprint"] == "" {
+		if shadowrocketClient {
+			fp, _ := ds["client-fingerprint"].(string)
+			ds["client-fingerprint"] = shadowrocketRealityFingerprint(fp)
+		} else if ds["client-fingerprint"] == "" {
 			ds["client-fingerprint"] = "chrome"
 		}
 		key, _ := sec["password"].(string)
@@ -1238,7 +1246,7 @@ func (s *SubClashService) applyTransport(proxy map[string]any, network string, s
 	case "xhttp":
 		proxy["network"] = "xhttp"
 		xhttp, _ := stream["xhttpSettings"].(map[string]any)
-		opts := buildXhttpClashOpts(xhttp)
+		opts := buildXhttpClashOptsForClient(xhttp, s.shadowrocketClient)
 		if opts != nil {
 			proxy["xhttp-opts"] = opts
 		}
@@ -1353,9 +1361,14 @@ func (s *SubClashService) applySecurity(proxy map[string]any, security string, s
 			realityOpts["support-x25519mlkem768"] = true
 			proxy["reality-opts"] = realityOpts
 		}
-		proxy["client-fingerprint"] = "chrome"
-		if fingerprint, ok := realitySettings["fingerprint"].(string); ok && standardUTLSFingerprints[fingerprint] {
-			proxy["client-fingerprint"] = fingerprint
+		fingerprint, _ := realitySettings["fingerprint"].(string)
+		if s.shadowrocketClient {
+			proxy["client-fingerprint"] = shadowrocketRealityFingerprint(fingerprint)
+		} else {
+			proxy["client-fingerprint"] = "chrome"
+			if standardUTLSFingerprints[fingerprint] {
+				proxy["client-fingerprint"] = fingerprint
+			}
 		}
 		return true
 	default:
