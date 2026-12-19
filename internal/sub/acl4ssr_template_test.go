@@ -122,6 +122,18 @@ func TestACL4SSRRoutingTemplateMergesAsRemoteSource(t *testing.T) {
 	if !reflect.DeepEqual(cnPolicy, wantCNPolicy) {
 		t.Fatalf("merged dns nameserver-policy[rule-set:ChinaDomain,Private] = %v, want %v", cnPolicy, wantCNPolicy)
 	}
+	if dnsCfg["fake-ip-filter-mode"] != "rule" {
+		t.Fatalf("merged dns fake-ip-filter-mode = %#v, want rule", dnsCfg["fake-ip-filter-mode"])
+	}
+	if _, exists := policy["rule-set:AppleCN"]; !exists {
+		t.Fatal("merged dns nameserver-policy missing rule-set:AppleCN")
+	}
+	if _, exists := policy["rule-set:OpenAi,AI"]; !exists {
+		t.Fatal("merged dns nameserver-policy missing rule-set:OpenAi,AI")
+	}
+	if _, exists := policy["rule-set:Gemini"]; !exists {
+		t.Fatal("merged dns nameserver-policy missing rule-set:Gemini")
+	}
 	if _, exists := policy["rule-set:Claude"]; !exists {
 		t.Fatal("merged dns nameserver-policy missing rule-set:Claude")
 	}
@@ -148,11 +160,20 @@ func TestShadowrocketACL4SSRConfMatchesShippedTemplate(t *testing.T) {
 		"ipv6 = false",
 		"[Proxy Group]",
 		"[Rule]",
+		"DOMAIN,clientservices.googleapis.com,🤖Gemini",
 		"DOMAIN-SUFFIX,claude.ai,🤖Claude",
 		"GEOIP,CN,🎯 全球直连",
 	} {
 		if !strings.Contains(conf, want) {
 			t.Fatalf("shadowrocket conf missing %q", want)
+		}
+	}
+	for _, unwanted := range []string{
+		"GoogleCN.list",
+		"GoogleFCM.list",
+	} {
+		if strings.Contains(conf, unwanted) {
+			t.Fatalf("shadowrocket conf must not contain %q", unwanted)
 		}
 	}
 
@@ -166,6 +187,12 @@ func TestShadowrocketACL4SSRConfMatchesShippedTemplate(t *testing.T) {
 		groupPos += idx + len(prefix)
 	}
 	for line := range strings.SplitSeq(conf, "\n") {
+		if strings.HasPrefix(line, "🤖GPT = ") && strings.Contains(line, "♻️ 自动选择") {
+			t.Fatalf("🤖GPT group must not auto-switch: %s", line)
+		}
+		if strings.HasPrefix(line, "🤖Gemini = ") && strings.Contains(line, "♻️ 自动选择") {
+			t.Fatalf("🤖Gemini group must not auto-switch: %s", line)
+		}
 		if strings.HasPrefix(line, "🤖Claude = ") && strings.Contains(line, "♻️ 自动选择") {
 			t.Fatalf("🤖Claude group must not auto-switch: %s", line)
 		}
@@ -177,8 +204,8 @@ func TestShadowrocketACL4SSRConfMatchesShippedTemplate(t *testing.T) {
 		t.Fatalf("unmarshal clash template: %v", err)
 	}
 	providers, _ := clashCfg["rule-providers"].(map[string]any)
-	if len(providers) != 21 {
-		t.Fatalf("expected 21 rule-providers in clash template, got %d", len(providers))
+	if len(providers) != 25 {
+		t.Fatalf("expected 25 rule-providers in clash template, got %d", len(providers))
 	}
 	for name, entry := range providers {
 		providerMap, _ := entry.(map[string]any)

@@ -40,22 +40,29 @@ dns:
   use-hosts: true
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
-  fake-ip-filter-mode: blacklist
+  fake-ip-filter-mode: rule
   fake-ip-filter:
-    - '*.lan'
-    - '*.local'
-    - '*.arpa'
-    - time.*.com
-    - ntp.*.com
-    - time.*.apple.com
-    - time.*.gov
-    - '*.ntp.org'
-    - +.stun.*.*
-    - +.stun.*.*.*
-    - +.market.xiaomi.com
-    - localhost.ptlogin2.qq.com
-    - '*.msftncsi.com'
-    - www.msftconnecttest.com
+    - RULE-SET,Private,real-ip
+    - RULE-SET,ChinaDomain,real-ip
+    - RULE-SET,AppleCN,real-ip
+    - DOMAIN-SUFFIX,lan,real-ip
+    - DOMAIN-SUFFIX,local,real-ip
+    - DOMAIN-SUFFIX,arpa,real-ip
+    - DOMAIN-SUFFIX,home.arpa,real-ip
+    - DOMAIN-WILDCARD,time.*.com,real-ip
+    - DOMAIN-WILDCARD,ntp.*.com,real-ip
+    - DOMAIN-WILDCARD,time.*.apple.com,real-ip
+    - DOMAIN-WILDCARD,time.*.gov,real-ip
+    - DOMAIN-SUFFIX,ntp.org,real-ip
+    - DOMAIN-WILDCARD,*.stun.*.*,real-ip
+    - DOMAIN-WILDCARD,*.stun.*.*.*,real-ip
+    - DOMAIN-SUFFIX,market.xiaomi.com,real-ip
+    - DOMAIN,localhost.ptlogin2.qq.com,real-ip
+    - DOMAIN,localhost.sec.qq.com,real-ip
+    - DOMAIN,localhost.work.weixin.qq.com,real-ip
+    - DOMAIN-SUFFIX,msftncsi.com,real-ip
+    - DOMAIN,www.msftconnecttest.com,real-ip
+    - MATCH,fake-ip
   default-nameserver:
     - 223.5.5.5
     - 223.6.6.6
@@ -65,10 +72,10 @@ dns:
     - https://dns.alidns.com/dns-query
     - tls://223.5.5.5
   direct-nameserver:
-    - 119.28.28.28
-    - 119.29.29.29
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
     - 223.5.5.5
-    - 223.6.6.6
+    - 119.29.29.29
   nameserver:
     - "https://1.1.1.1/dns-query#🔰 节点选择"
     - "https://8.8.8.8/dns-query#🔰 节点选择"
@@ -76,6 +83,19 @@ dns:
     "rule-set:ChinaDomain,Private":
       - "https://doh.pub/dns-query#DIRECT"
       - "https://dns.alidns.com/dns-query#DIRECT"
+    "rule-set:AppleCN":
+      - "https://doh.pub/dns-query#DIRECT"
+      - "https://dns.alidns.com/dns-query#DIRECT"
+    "rule-set:OpenAi,AI":
+      - "https://1.1.1.1/dns-query#🤖GPT"
+      - "https://8.8.8.8/dns-query#🤖GPT"
+    # Gemini 及 Chrome 内置 Gemini / Variations 地区判定域名经独立静态分组解析，避免地区判定漂移。
+    "rule-set:Gemini":
+      - "https://1.1.1.1/dns-query#🤖Gemini"
+      - "https://8.8.8.8/dns-query#🤖Gemini"
+    "clientservices.googleapis.com,optimizationguide-pa.googleapis.com,chromefeedcontentsuggestions-pa.googleapis.com":
+      - "https://1.1.1.1/dns-query#🤖Gemini"
+      - "https://8.8.8.8/dns-query#🤖Gemini"
     # Claude/Anthropic 规则集经独立静态分组解析，避免自动切节点或权威 DNS 看到国内解析器。
     "rule-set:Claude":
       - "https://1.1.1.1/dns-query#🤖Claude"
@@ -104,13 +124,11 @@ proxy-groups:
     type: select
     proxies:
       - 🔰 节点选择
-      - ♻️ 自动选择
     include-all-proxies: true
   - name: 🤖Gemini
     type: select
     proxies:
       - 🔰 节点选择
-      - ♻️ 自动选择
     include-all-proxies: true
   - name: 🤖Claude
     type: select
@@ -210,6 +228,30 @@ rule-providers:
     proxy: 🔰 节点选择
     type: http
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/openai.mrs
+  AI:
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./ruleset/metacubex/geosite-category-ai-!cn.mrs
+    proxy: 🔰 节点选择
+    type: http
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs
+  GitHub:
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./ruleset/metacubex/geosite-github.mrs
+    proxy: 🔰 节点选择
+    type: http
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs
+  Google:
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./ruleset/metacubex/geosite-google.mrs
+    proxy: 🔰 节点选择
+    type: http
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs
   Gemini:
     behavior: domain
     format: mrs
@@ -226,22 +268,6 @@ rule-providers:
     proxy: 🔰 节点选择
     type: http
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/anthropic.mrs
-  GoogleFCM:
-    behavior: domain
-    format: mrs
-    interval: 86400
-    path: ./ruleset/metacubex/geosite-googlefcm.mrs
-    proxy: 🔰 节点选择
-    type: http
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/googlefcm.mrs
-  GoogleCN:
-    behavior: domain
-    format: mrs
-    interval: 86400
-    path: ./ruleset/metacubex/geosite-google-cn.mrs
-    proxy: 🔰 节点选择
-    type: http
-    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-cn.mrs
   Ads:
     behavior: domain
     format: mrs
@@ -298,6 +324,22 @@ rule-providers:
     proxy: 🔰 节点选择
     type: http
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/gfw.mrs
+  GeolocationNotCN:
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./ruleset/metacubex/geosite-geolocation-!cn.mrs
+    proxy: 🔰 节点选择
+    type: http
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs
+  AppleCN:
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./ruleset/metacubex/geosite-apple-cn.mrs
+    proxy: 🔰 节点选择
+    type: http
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-cn.mrs
   Apple:
     behavior: domain
     format: mrs
@@ -314,6 +356,14 @@ rule-providers:
     proxy: 🔰 节点选择
     type: http
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs
+  ChinaIP:
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./ruleset/metacubex/geoip-cn.mrs
+    proxy: 🔰 节点选择
+    type: http
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
   # ACL4SSR：MetaCubeX 没有对应分类的保留原规则集
   # Microsoft 不用 geosite:microsoft（含整个 GitHub，会被「微软服务」直连），也不用 microsoft@cn（只含国内节点）
   Microsoft:
@@ -360,8 +410,13 @@ rule-providers:
 rules:
   - RULE-SET,Private,🎯 全球直连
   - RULE-SET,PrivateIP,🎯 全球直连,no-resolve
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,OpenAi)),REJECT
   - RULE-SET,OpenAi,🤖GPT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,Gemini)),REJECT
   - RULE-SET,Gemini,🤖Gemini
+  - DOMAIN,clientservices.googleapis.com,🤖Gemini
+  - DOMAIN,optimizationguide-pa.googleapis.com,🤖Gemini
+  - DOMAIN,chromefeedcontentsuggestions-pa.googleapis.com,🤖Gemini
   - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,Claude)),REJECT
   - RULE-SET,Claude,🤖Claude
   - DOMAIN-SUFFIX,claude.ai,🤖Claude
@@ -375,11 +430,13 @@ rules:
   - DOMAIN-SUFFIX,anthropic.auth0.com,🤖Claude
   - DOMAIN-SUFFIX,withpersona.com,🤖Claude
   - DOMAIN-SUFFIX,frompersona.com,🤖Claude
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,AI)),REJECT
+  - RULE-SET,AI,🤖GPT
+  - RULE-SET,GitHub,🔰 节点选择
   - RULE-SET,Microsoft,Ⓜ️ 微软服务
   - RULE-SET,UnBan,🎯 全球直连
-  - RULE-SET,GoogleFCM,🎯 全球直连
-  - RULE-SET,GoogleCN,🎯 全球直连
   - RULE-SET,Ads,🛑 全球拦截
+  - RULE-SET,Google,🔰 节点选择
   - RULE-SET,Netflix,🎥 NETFLIX
   - RULE-SET,NetflixIP,🎥 NETFLIX,no-resolve
   - RULE-SET,ProxyMedia,🌍 国外媒体
@@ -387,9 +444,12 @@ rules:
   - RULE-SET,Telegram,📲 电报信息
   - RULE-SET,TelegramIP,📲 电报信息,no-resolve
   - RULE-SET,GFW,🔰 节点选择
+  - RULE-SET,AppleCN,🎯 全球直连
   - RULE-SET,Apple,🍎 苹果服务
+  - RULE-SET,GeolocationNotCN,🔰 节点选择
   - RULE-SET,ChinaDomain,🎯 全球直连
   - RULE-SET,ChinaCompanyIp,🎯 全球直连
   - RULE-SET,Download,🎯 全球直连
+  - RULE-SET,ChinaIP,🎯 全球直连
   - GEOIP,CN,🎯 全球直连
   - MATCH,🐟 漏网之鱼
