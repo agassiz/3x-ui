@@ -205,7 +205,7 @@
 .email-cell {
   display: flex;
   flex-direction: column;
-  min-width: 140px;
+  min-width: 132px;
 }
 
 .email-cell .email {
