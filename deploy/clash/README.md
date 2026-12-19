@@ -1,42 +1,44 @@
 # Clash 分流模板（ACL4SSR 风格）
 
-[`acl4ssr-routing.yaml`](acl4ssr-routing.yaml) 是给面板"Clash 路由规则"用的分流模板：16 个策略组（含专用的 `🤖Claude` 静态分组及防 DNS 泄露配置），规则由客户端从 ACL4SSR 直接下载。
+[`acl4ssr-routing.yaml`](acl4ssr-routing.yaml) 是给面板"Clash 路由规则"用的分流模板：16 个策略组（含专用的 `🤖Claude` 静态分组及防 DNS 泄露配置），规则集以 MetaCubeX `.mrs` 二进制格式（jsDelivr CDN）为主，ACL4SSR `.list` 补充 5 个分类。
 
 ## 来源
 
 - **分组结构**复刻自 `https://sub.datapipe.top/sub` 的输出：分组名称、顺序、类型、成员，以及规则的分段顺序都和它一致。最初这个 fork 用 datapipe 把节点链接转换成 Clash 配置；现在节点由面板本地生成，只借用它的分组和规则顺序。
 - **获取方式**：2026-10-18 用一个占位节点（全零 UUID、`example.com`）请求 datapipe 得到，没有发送任何真实节点信息。
-- **规则内容**：datapipe 把约 1 万条规则直接写在订阅里（约 530KB）。模板改为通过 `rule-providers` 引用 ACL4SSR 的 `.list` 规则集，订阅只有几 KB，规则由客户端每 24 小时自动更新。
+- **规则内容**：datapipe 把约 1 万条规则直接写在订阅里（约 530KB）。模板改为通过 `rule-providers` 引用 MetaCubeX `.mrs`（jsDelivr 镜像，16 个）和 ACL4SSR `.list`（5 个）规则集，订阅只有几 KB，规则由客户端每 24 小时自动更新。
 
 与 datapipe 输出的差异：
 
 | 项目 | datapipe | 本模板 |
 | --- | --- | --- |
-| 广告规则 | 约 8500 个域名的自定义组合 | ACL4SSR 的 BanAD + BanProgramAD，较少，误杀也更少 |
+| 规则集 | 内联约 1 万条规则 | MetaCubeX `.mrs`（jsDelivr）为主，ACL4SSR 补充 5 个分类 |
+| 广告规则 | 约 8500 个域名的自定义组合 | MetaCubeX `geosite-category-ads-all.mrs` |
 | 分组里的节点 | 直接写出节点名 | `include-all-proxies: true`，需要 Mihomo（Clash Meta）内核客户端 |
 | `external-controller` | `:9090`（对局域网开放） | `127.0.0.1:9090` |
+| `allow-lan` | 开启 | `false`（粘贴模式生效） |
 | `URL-REGEX` 规则 | 转换时丢弃 | Mihomo 加载时跳过 |
 
 ## 分组与规则集
 
 规则按下表顺序匹配，最后两条是 `GEOIP,CN,🎯 全球直连` 和 `MATCH,🐟 漏网之鱼`：
 
-| 规则集（ACL4SSR `Clash/` 下） | 分组 |
+| 规则集（MetaCubeX `.mrs` / ACL4SSR `.list`） | 分组 |
 | --- | --- |
-| `LocalAreaNetwork` | 🎯 全球直连 |
-| `Ruleset/OpenAi` | 🤖GPT |
-| `Ruleset/Gemini` | 🤖Gemini |
-| `GEOSITE,anthropic` + 禁 QUIC（UDP 443）+ Claude/MCP/Auth0/Persona 域名 | 🤖Claude |
-| `Ruleset/Microsoft` | Ⓜ️ 微软服务 |
-| `UnBan`、`Ruleset/GoogleFCM`、`GoogleCN` | 🎯 全球直连 |
-| `BanAD`、`BanProgramAD` | 🛑 全球拦截 |
-| `Ruleset/Netflix` | 🎥 NETFLIX |
-| `ProxyMedia` | 🌍 国外媒体 |
+| `Private`、`PrivateIP`（`no-resolve`） | 🎯 全球直连 |
+| `OpenAi` | 🤖GPT |
+| `Gemini` | 🤖Gemini |
+| `Claude` + 禁 QUIC（UDP 443）+ Claude/MCP/Auth0/Persona 域名 | 🤖Claude |
+| `Microsoft`（ACL4SSR `Ruleset/Microsoft.list`） | Ⓜ️ 微软服务 |
+| `UnBan`（ACL4SSR）、`GoogleFCM`、`GoogleCN` | 🎯 全球直连 |
+| `Ads` | 🛑 全球拦截 |
+| `Netflix`、`NetflixIP`（`no-resolve`） | 🎥 NETFLIX |
+| `ProxyMedia`（ACL4SSR） | 🌍 国外媒体 |
 | `ChinaMedia` | 🌏 国内媒体 |
-| `Telegram` | 📲 电报信息 |
-| `ProxyGFWlist` | 🔰 节点选择 |
+| `Telegram`、`TelegramIP`（`no-resolve`） | 📲 电报信息 |
+| `GFW` | 🔰 节点选择 |
 | `Apple` | 🍎 苹果服务 |
-| `ChinaDomain`、`ChinaCompanyIp`、`Download` | 🎯 全球直连 |
+| `ChinaDomain`、`ChinaCompanyIp`（ACL4SSR）、`Download`（ACL4SSR） | 🎯 全球直连 |
 
 ⛔️ 广告拦截、🚫 运营劫持 两个分组在 datapipe 输出里就没有规则指向，这里同样保留为空。`🤖Claude` 分组不包含 `♻️ 自动选择`，避免自动切换节点触发 Claude 风控。
 
@@ -44,7 +46,7 @@
 
 前提：面板设置 → 订阅中已开启订阅服务和 Clash。客户端列表的 Clash 按钮显示的是 `subClashURI` 加客户端的 `subId`。
 
-这个 fork 的默认设置已经开启"Clash 路由"和"使用远程规则中的 DNS"（`subClashRemoteDNS`），并且"Clash 路由规则"默认填的就是下面的远程 URL，会同步下发模板中的 `dns`（默认海外域名走代理海外 DoH、`geosite:cn,private` 直连国内 DoH、Claude 域名走独立 `#🤖Claude` DoH）与 `sniffer` 段。新安装的面板直接生效；已经在设置页保存过的面板，数据库里存的是当时的值，需要手动在「设置 → 订阅」改/开启一次。
+这个 fork 的默认设置已经开启"Clash 路由"和"使用远程规则中的 DNS"（`subClashRemoteDNS`），并且"Clash 路由规则"默认填的就是下面的远程 URL，会同步下发模板中的 `dns`（默认海外域名走代理海外 DoH、`rule-set:ChinaDomain,Private` 直连国内 DoH、`rule-set:Claude` 及 Claude/Auth0/Persona/MCP 域名走独立 `#🤖Claude` DoH）与 `sniffer` 段。新安装的面板直接生效；已经在设置页保存过的面板，数据库里存的是当时的值，需要手动在「设置 → 订阅」改/开启一次。
 
 手动设置时，在面板设置 → 订阅中开启"Clash 路由"（如需下发模板的 `dns`/`sniffer`，请同时开启"使用远程规则中的 DNS"），然后在"Clash 路由规则"里二选一：
 

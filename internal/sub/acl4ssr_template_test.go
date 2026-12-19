@@ -111,19 +111,19 @@ func TestACL4SSRRoutingTemplateMergesAsRemoteSource(t *testing.T) {
 	if !ok {
 		t.Fatalf("merged dns nameserver-policy = %T, want map[string]any", dnsCfg["nameserver-policy"])
 	}
-	cnPolicy, ok := asAnySlice(policy["geosite:cn,private"])
+	cnPolicy, ok := asAnySlice(policy["rule-set:ChinaDomain,Private"])
 	if !ok {
-		t.Fatalf("merged dns nameserver-policy[geosite:cn,private] = %T, want slice", policy["geosite:cn,private"])
+		t.Fatalf("merged dns nameserver-policy[rule-set:ChinaDomain,Private] = %T, want slice", policy["rule-set:ChinaDomain,Private"])
 	}
 	wantCNPolicy := []any{
 		"https://doh.pub/dns-query#DIRECT",
 		"https://dns.alidns.com/dns-query#DIRECT",
 	}
 	if !reflect.DeepEqual(cnPolicy, wantCNPolicy) {
-		t.Fatalf("merged dns nameserver-policy[geosite:cn,private] = %v, want %v", cnPolicy, wantCNPolicy)
+		t.Fatalf("merged dns nameserver-policy[rule-set:ChinaDomain,Private] = %v, want %v", cnPolicy, wantCNPolicy)
 	}
-	if _, exists := policy["geosite:anthropic"]; !exists {
-		t.Fatal("merged dns nameserver-policy missing geosite:anthropic")
+	if _, exists := policy["rule-set:Claude"]; !exists {
+		t.Fatal("merged dns nameserver-policy missing rule-set:Claude")
 	}
 	if _, ok := baseWithDNS["sniffer"].(map[string]any); !ok {
 		t.Fatalf("merged sniffer = %T, want map[string]any", baseWithDNS["sniffer"])
@@ -177,11 +177,15 @@ func TestShadowrocketACL4SSRConfMatchesShippedTemplate(t *testing.T) {
 		t.Fatalf("unmarshal clash template: %v", err)
 	}
 	providers, _ := clashCfg["rule-providers"].(map[string]any)
-	if len(providers) != 18 {
-		t.Fatalf("expected 18 rule-providers in clash template, got %d", len(providers))
+	if len(providers) != 21 {
+		t.Fatalf("expected 21 rule-providers in clash template, got %d", len(providers))
 	}
 	for name, entry := range providers {
 		providerMap, _ := entry.(map[string]any)
+		// Shadowrocket does not support Mihomo .mrs binary rule-sets; it continues to use ACL4SSR .list URLs.
+		if format, _ := providerMap["format"].(string); format != "text" {
+			continue
+		}
 		urlStr, _ := providerMap["url"].(string)
 		if !strings.Contains(conf, "RULE-SET,"+urlStr+",") {
 			t.Fatalf("shadowrocket conf missing RULE-SET for %s (%s)", name, urlStr)
