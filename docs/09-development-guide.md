@@ -12,14 +12,14 @@ graph TB
         C[Docker]
         D[Git]
     end
-    
+
     subgraph "开发工具"
         E[VS Code / GoLand]
         F[Postman / Insomnia]
         G[SQLite Browser]
         H[Chrome DevTools]
     end
-    
+
     subgraph "开发流程"
         I[代码克隆]
         J[环境搭建]
@@ -27,17 +27,17 @@ graph TB
         L[测试验证]
         M[提交代码]
     end
-    
+
     A --> I
     B --> I
     C --> I
     D --> I
-    
+
     E --> K
     F --> K
     G --> K
     H --> K
-    
+
     I --> J
     J --> K
     K --> L
@@ -48,12 +48,12 @@ graph TB
 
 ### 基础环境
 
-| 工具 | 版本要求 | 说明 |
-|------|----------|------|
-| **Go** | 1.24.4+ | 主要开发语言 |
-| **Node.js** | 16+ | 前端工具链 |
-| **Git** | 2.0+ | 版本控制 |
-| **Docker** | 20.0+ | 容器化开发 |
+| 工具        | 版本要求 | 说明         |
+| ----------- | -------- | ------------ |
+| **Go**      | 1.24.4+  | 主要开发语言 |
+| **Node.js** | 16+      | 前端工具链   |
+| **Git**     | 2.0+     | 版本控制     |
+| **Docker**  | 20.0+    | 容器化开发   |
 
 ### 推荐工具
 
@@ -88,6 +88,7 @@ open http://localhost:54321
 ```
 
 **开发环境特性**:
+
 - ✅ **真正的热重载** - HTML/CSS/JS 修改立即生效
 - ✅ **快速重建** - Go 代码修改后 5-7 秒重建
 - ✅ **智能缓存** - 分层构建缓存，提升构建速度
@@ -117,9 +118,9 @@ sequenceDiagram
     participant IDE as 开发环境
     participant Docker as Docker容器
     participant Browser as 浏览器
-    
+
     D->>IDE: 修改代码
-    
+
     alt 前端文件 (HTML/CSS/JS)
         IDE->>Docker: 文件挂载同步
         Docker->>Browser: 热重载 (0秒)
@@ -128,7 +129,7 @@ sequenceDiagram
         Docker->>Docker: 快速重建 (5-7秒)
         Docker->>Browser: 服务重启
     end
-    
+
     D->>Browser: 测试功能
     Browser-->>D: 反馈结果
 ```
@@ -247,16 +248,16 @@ func (s *UserService) CreateUser(user *model.User) error {
     if user.Username == "" {
         return common.NewError("username cannot be empty")
     }
-    
+
     if err := s.validateUser(user); err != nil {
         return fmt.Errorf("validation failed: %w", err)
     }
-    
+
     if err := s.saveUser(user); err != nil {
         logger.Error("Failed to save user", "error", err)
         return fmt.Errorf("failed to save user: %w", err)
     }
-    
+
     return nil
 }
 ```
@@ -267,7 +268,7 @@ func (s *UserService) CreateUser(user *model.User) error {
 import "x-ui/logger"
 
 // 使用结构化日志
-logger.Info("User created successfully", 
+logger.Info("User created successfully",
     "user_id", user.Id,
     "username", user.Username)
 
@@ -291,46 +292,46 @@ let currentUser = null;
 
 // 函数命名：小驼峰
 function getUserInfo(userId) {
-    return HttpUtil.post(`/user/${userId}`);
+  return HttpUtil.post(`/user/${userId}`);
 }
 
 // 类命名：大驼峰
 class InboundManager {
-    constructor() {
-        this.inbounds = [];
+  constructor() {
+    this.inbounds = [];
+  }
+
+  async loadInbounds() {
+    try {
+      const response = await HttpUtil.post('/inbound/list');
+      if (response.success) {
+        this.inbounds = response.obj;
+      }
+    } catch (error) {
+      console.error('Failed to load inbounds:', error);
     }
-    
-    async loadInbounds() {
-        try {
-            const response = await HttpUtil.post('/inbound/list');
-            if (response.success) {
-                this.inbounds = response.obj;
-            }
-        } catch (error) {
-            console.error('Failed to load inbounds:', error);
-        }
-    }
+  }
 }
 
 // Vue 组件规范
 const app = new Vue({
-    delimiters: ['[[', ']]'],  // 避免与 Go 模板冲突
-    el: '#app',
-    data: {
-        loading: false,
-        inbounds: []
+  delimiters: ['[[', ']]'], // 避免与 Go 模板冲突
+  el: '#app',
+  data: {
+    loading: false,
+    inbounds: [],
+  },
+  methods: {
+    async fetchData() {
+      this.loading = true;
+      try {
+        const result = await this.loadInbounds();
+        this.inbounds = result;
+      } finally {
+        this.loading = false;
+      }
     },
-    methods: {
-        async fetchData() {
-            this.loading = true;
-            try {
-                const result = await this.loadInbounds();
-                this.inbounds = result;
-            } finally {
-                this.loading = false;
-            }
-        }
-    }
+  },
 });
 ```
 
@@ -339,41 +340,41 @@ const app = new Vue({
 ```css
 /* BEM 命名规范 */
 .inbound-table {
-    width: 100%;
-    border-collapse: collapse;
+  width: 100%;
+  border-collapse: collapse;
 }
 
 .inbound-table__header {
-    background-color: #f5f5f5;
-    font-weight: bold;
+  background-color: #f5f5f5;
+  font-weight: bold;
 }
 
 .inbound-table__row {
-    border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #eee;
 }
 
 .inbound-table__row--active {
-    background-color: #e6f7ff;
+  background-color: #e6f7ff;
 }
 
 .inbound-table__cell {
-    padding: 12px;
-    text-align: left;
+  padding: 12px;
+  text-align: left;
 }
 
 .inbound-table__cell--center {
-    text-align: center;
+  text-align: center;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-    .inbound-table {
-        font-size: 14px;
-    }
-    
-    .inbound-table__cell {
-        padding: 8px;
-    }
+  .inbound-table {
+    font-size: 14px;
+  }
+
+  .inbound-table__cell {
+    padding: 8px;
+  }
 }
 ```
 
@@ -386,7 +387,7 @@ type User struct {
     Id       int    `json:"id" gorm:"primaryKey;autoIncrement"`
     Username string `json:"username" gorm:"type:varchar(50);not null;unique"`
     Password string `json:"password" gorm:"type:varchar(255);not null"`
-    
+
     CreatedAt time.Time `json:"createdAt" gorm:"autoCreateTime"`
     UpdatedAt time.Time `json:"updatedAt" gorm:"autoUpdateTime"`
 }
@@ -416,18 +417,18 @@ func (u *User) BeforeCreate(tx *gorm.DB) error {
 func (s *InboundService) UpdateInbound(inbound *model.Inbound) error {
     db := database.GetDB()
     tx := db.Begin()
-    
+
     defer func() {
         if r := recover(); r != nil {
             tx.Rollback()
         }
     }()
-    
+
     if err := tx.Save(inbound).Error; err != nil {
         tx.Rollback()
         return err
     }
-    
+
     return tx.Commit().Error
 }
 
@@ -435,12 +436,12 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) error {
 func (s *InboundService) GetInbounds(userId int) ([]*model.Inbound, error) {
     db := database.GetDB()
     var inbounds []*model.Inbound
-    
+
     err := db.Model(model.Inbound{}).
         Preload("ClientStats").
         Where("user_id = ?", userId).
         Find(&inbounds).Error
-        
+
     return inbounds, err
 }
 ```
@@ -465,11 +466,11 @@ func TestUserService_CreateUser(t *testing.T) {
         Username: "testuser",
         Password: "testpass",
     }
-    
+
     // 执行测试
     userService := &UserService{}
     err := userService.CreateUser(user)
-    
+
     // 验证结果
     assert.NoError(t, err)
     assert.NotEmpty(t, user.Id)
@@ -481,10 +482,10 @@ func TestUserService_CreateUser_EmptyUsername(t *testing.T) {
         Username: "",
         Password: "testpass",
     }
-    
+
     userService := &UserService{}
     err := userService.CreateUser(user)
-    
+
     assert.Error(t, err)
     assert.Contains(t, err.Error(), "username cannot be empty")
 }
@@ -497,23 +498,23 @@ func TestUserService_CreateUser_EmptyUsername(t *testing.T) {
 func TestInboundAPI(t *testing.T) {
     // 启动测试服务器
     router := setupTestRouter()
-    
+
     // 测试添加入站
     inbound := map[string]interface{}{
         "remark":   "test-inbound",
         "protocol": "vmess",
         "port":     10086,
     }
-    
+
     body, _ := json.Marshal(inbound)
     req := httptest.NewRequest("POST", "/panel/inbound/add", bytes.NewBuffer(body))
     req.Header.Set("Content-Type", "application/json")
-    
+
     w := httptest.NewRecorder()
     router.ServeHTTP(w, req)
-    
+
     assert.Equal(t, http.StatusOK, w.Code)
-    
+
     var response map[string]interface{}
     json.Unmarshal(w.Body.Bytes(), &response)
     assert.True(t, response["success"].(bool))
@@ -546,20 +547,20 @@ go tool cover -html=coverage.out
 ```json
 // .vscode/launch.json
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "Launch 3x-ui",
-            "type": "go",
-            "request": "launch",
-            "mode": "auto",
-            "program": "${workspaceFolder}/main.go",
-            "env": {
-                "XUI_DEBUG": "true"
-            },
-            "args": []
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch 3x-ui",
+      "type": "go",
+      "request": "launch",
+      "mode": "auto",
+      "program": "${workspaceFolder}/main.go",
+      "env": {
+        "XUI_DEBUG": "true"
+      },
+      "args": []
+    }
+  ]
 }
 ```
 
@@ -570,16 +571,16 @@ go tool cover -html=coverage.out
 import "x-ui/logger"
 
 func (s *XrayService) RestartXray(isForce bool) error {
-    logger.Debug("RestartXray called", 
+    logger.Debug("RestartXray called",
         "force", isForce,
         "current_running", s.IsXrayRunning())
-    
+
     // 业务逻辑...
-    
+
     logger.Debug("RestartXray completed",
         "success", true,
         "new_status", s.IsXrayRunning())
-    
+
     return nil
 }
 ```
@@ -674,4 +675,4 @@ refactor(service): optimize database query performance
 
 ---
 
-*恭喜！您已经完成了 3x-ui 技术文档的学习。现在可以开始您的开发之旅了！*
+_恭喜！您已经完成了 3x-ui 技术文档的学习。现在可以开始您的开发之旅了！_

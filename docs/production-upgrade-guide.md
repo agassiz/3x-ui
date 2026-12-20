@@ -3,6 +3,7 @@
 ## 🎯 升级概述
 
 本指南适用于通过官方安装脚本部署的3x-ui线上环境：
+
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/agassiz/3x-ui/main/install.sh)
 ```
@@ -129,11 +130,13 @@ x-ui
 升级后您将获得以下改进：
 
 **安全性提升**：
+
 - ✅ golang.org/x/crypto v0.40.0 - 最新加密算法
 - ✅ golang.org/x/net v0.42.0 - 网络安全修复
 - ✅ golang.org/x/sys v0.34.0 - 系统调用安全
 
 **性能优化**：
+
 - ✅ fasthttp v1.64.0 - HTTP处理性能提升
 - ✅ cpuid v2.3.0 - CPU检测优化
 - ✅ sagernet/sing v0.6.11 - 协议处理优化
@@ -171,6 +174,7 @@ sudo systemctl start x-ui
 ### 常见问题解决
 
 **问题1：服务启动失败**
+
 ```bash
 # 检查日志
 journalctl -u x-ui -n 50
@@ -181,6 +185,7 @@ x-ui
 ```
 
 **问题2：Web面板无法访问**
+
 ```bash
 # 检查端口
 netstat -tlnp | grep :2053
@@ -191,6 +196,7 @@ x-ui
 ```
 
 **问题3：用户数据丢失**
+
 ```bash
 # 恢复数据库备份
 sudo systemctl stop x-ui
@@ -201,6 +207,7 @@ sudo systemctl start x-ui
 ## 📋 升级检查清单
 
 ### 升级前检查
+
 - [ ] 已备份配置文件 (/etc/x-ui)
 - [ ] 已备份数据库 (/usr/local/x-ui/db)
 - [ ] 已备份证书文件 (/root/cert)
@@ -209,6 +216,7 @@ sudo systemctl start x-ui
 - [ ] 已通知用户维护时间
 
 ### 升级后验证
+
 - [ ] 服务正常运行 (systemctl status x-ui)
 - [ ] Web面板可正常访问
 - [ ] 用户配置完整保留
@@ -217,6 +225,7 @@ sudo systemctl start x-ui
 - [ ] 日志无错误信息
 
 ### 性能验证
+
 - [ ] 内存使用正常
 - [ ] CPU使用率稳定
 - [ ] 网络连接正常
@@ -243,6 +252,7 @@ x-ui
 ## 📞 技术支持
 
 ### 官方资源
+
 - **GitHub**: https://github.com/agassiz/3x-ui
 - **Telegram**: https://t.me/XrayUI
 - **文档**: https://github.com/agassiz/3x-ui/wiki
@@ -265,6 +275,7 @@ watch -n 5 'netstat -tlnp | grep x-ui'
 ## 🎉 升级完成
 
 升级完成后，您的3x-ui将包含：
+
 - ✅ **最新安全更新** - 修复已知安全漏洞
 - ✅ **性能优化** - HTTP处理和系统调用性能提升
 - ✅ **协议支持** - 最新的代理协议支持
@@ -273,6 +284,7 @@ watch -n 5 'netstat -tlnp | grep x-ui'
 ---
 
 **重要提醒**：
+
 1. 升级过程中服务会短暂中断（通常1-2分钟）
 2. 建议在用户使用较少的时间段进行升级
 3. 升级前务必完成数据备份

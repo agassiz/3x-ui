@@ -15,20 +15,20 @@ graph TB
         F[ClashService]
         G[ServerService]
     end
-    
+
     subgraph "外部集成"
         H[Xray-core]
         I[SQLite数据库]
         J[Telegram API]
         K[文件系统]
     end
-    
+
     subgraph "定时任务"
         L[XrayTrafficJob]
         M[CheckXrayRunningJob]
         N[BackupJob]
     end
-    
+
     A --> H
     B --> I
     C --> I
@@ -36,12 +36,12 @@ graph TB
     E --> J
     F --> K
     G --> H
-    
+
     L --> A
     L --> B
     M --> A
     N --> D
-    
+
     A --> B
     B --> C
     C --> D
@@ -78,7 +78,7 @@ sequenceDiagram
     participant SS as SettingService
     participant IS as InboundService
     participant X as Xray-core
-    
+
     XS->>SS: 获取配置模板
     SS-->>XS: 返回模板配置
     XS->>IS: 获取所有入站配置
@@ -118,18 +118,18 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 
     return xrayConfig, nil
 }
-    
+
     // 4. 处理每个入站配置
     for _, inbound := range inbounds {
         if !inbound.Enable {
             continue
         }
-        
+
         // 过滤禁用的客户端
         settings := map[string]any{}
         json.Unmarshal([]byte(inbound.Settings), &settings)
         clients := settings["clients"].([]any)
-        
+
         // 检查客户端状态并移除过期/禁用的客户端
         for _, clientTraffic := range inbound.ClientStats {
             for index, client := range clients {
@@ -140,12 +140,12 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
                 }
             }
         }
-        
+
         // 添加到 Xray 配置
-        xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, 
+        xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs,
             inbound.GenXrayInboundConfig())
     }
-    
+
     return xrayConfig, nil
 }
 ```
@@ -157,18 +157,18 @@ func (s *XrayService) GetXrayTraffic() ([]*xray.Traffic, []*xray.ClientTraffic, 
     if !s.IsXrayRunning() {
         return nil, nil, errors.New("xray is not running")
     }
-    
+
     // 初始化 gRPC API 连接
     apiPort := p.GetAPIPort()
     s.xrayAPI.Init(apiPort)
     defer s.xrayAPI.Close()
-    
+
     // 获取流量数据并重置计数器
     traffic, clientTraffic, err := s.xrayAPI.GetTraffic(true)
     if err != nil {
         return nil, nil, err
     }
-    
+
     return traffic, clientTraffic, nil
 }
 ```
@@ -198,10 +198,12 @@ func (s *XrayService) updateXrayTemplateConfig(xrayConfig *xray.Config) {
 ```
 
 **配置优先级**：
+
 1. **数据库配置** (`xrayTemplateConfig`) - 最高优先级（如果存在）
 2. **默认文件配置** (`web/service/config.json`) - 基础模板配置
 
 **配置文件层次**：
+
 ```
 web/service/config.json (编译时嵌入的纯净模板)
     ↓ (程序启动时)
@@ -211,6 +213,7 @@ bin/config.json (Xray实际读取的完整配置)
 ```
 
 **重要特性**：
+
 - ✅ **纯净模板**：默认配置只包含基础组件（API、路由、统计）
 - ✅ **动态合并**：运行时将模板与用户入站配置合并
 - ✅ **避免重复**：不会将完整配置写回模板，防止重复添加
@@ -243,7 +246,7 @@ sequenceDiagram
     participant DB as Database
     participant XA as XrayAPI
     participant X as Xray-core
-    
+
     C->>IS: 更新入站配置
     IS->>DB: 保存配置到数据库
     DB-->>IS: 确认保存成功
@@ -259,12 +262,12 @@ sequenceDiagram
 #### 流量统计处理
 
 ```go
-func (s *InboundService) AddTraffic(inboundTraffics []*xray.Traffic, 
+func (s *InboundService) AddTraffic(inboundTraffics []*xray.Traffic,
     clientTraffics []*xray.ClientTraffic) (error, bool) {
-    
+
     db := database.GetDB()
     tx := db.Begin()
-    
+
     defer func() {
         if err != nil {
             tx.Rollback()
@@ -272,19 +275,19 @@ func (s *InboundService) AddTraffic(inboundTraffics []*xray.Traffic,
             tx.Commit()
         }
     }()
-    
+
     // 1. 更新入站流量统计
     err = s.addInboundTraffic(tx, inboundTraffics)
     if err != nil {
         return err, false
     }
-    
+
     // 2. 更新客户端流量统计
     err = s.addClientTraffic(tx, clientTraffics)
     if err != nil {
         return err, false
     }
-    
+
     // 3. 自动续期客户端
     needRestart, count, err := s.autoRenewClients(tx)
     if err != nil {
@@ -292,7 +295,7 @@ func (s *InboundService) AddTraffic(inboundTraffics []*xray.Traffic,
     } else if count > 0 {
         logger.Debugf("%v clients renewed", count)
     }
-    
+
     return nil, needRestart
 }
 ```
@@ -307,7 +310,7 @@ UserService 处理用户认证、密码管理和双因子认证。
 func (s *UserService) CheckUser(username, password, twoFactorCode string) *model.User {
     db := database.GetDB()
     user := &model.User{}
-    
+
     // 1. 查找用户
     err := db.Model(model.User{}).
         Where("username = ?", username).
@@ -315,25 +318,25 @@ func (s *UserService) CheckUser(username, password, twoFactorCode string) *model
     if err != nil {
         return nil
     }
-    
+
     // 2. 验证密码
     if !crypto.CheckPasswordHash(user.Password, password) {
         return nil
     }
-    
+
     // 3. 验证双因子认证
     twoFactorEnable, err := s.settingService.GetTwoFactorEnable()
     if err != nil {
         return nil
     }
-    
+
     if twoFactorEnable {
         twoFactorToken, err := s.settingService.GetTwoFactorToken()
         if err != nil || !gotp.NewDefaultTOTP(twoFactorToken).Verify(twoFactorCode, time.Now().Unix()) {
             return nil
         }
     }
-    
+
     return user
 }
 ```
@@ -383,13 +386,13 @@ func (s *SettingService) getString(key string) (string, error) {
         if !ok {
             return "", common.NewErrorf("key <%v> not found", key)
         }
-        
+
         if err := s.saveSetting(key, value); err != nil {
             logger.Warning("Failed to save default setting:", key, err)
         }
         return value, nil
     }
-    
+
     return setting.Value, nil
 }
 ```
@@ -412,10 +415,10 @@ func (t *Tgbot) HandleCommand(update telego.Update) {
     if message == nil {
         return
     }
-    
+
     command := message.Text
     chatId := message.Chat.ID
-    
+
     switch {
     case strings.HasPrefix(command, "/start"):
         t.SendMessage(chatId, "欢迎使用 3x-ui Bot")
@@ -440,10 +443,10 @@ func (s *Server) startTask() {
     if err != nil {
         logger.Warning("start xray failed:", err)
     }
-    
+
     // 每秒检查 Xray 运行状态
     s.cron.AddJob("@every 1s", job.NewCheckXrayRunningJob())
-    
+
     // 每30秒检查是否需要重启 Xray
     s.cron.AddFunc("@every 30s", func() {
         if s.xrayService.IsNeedRestartAndSetFalse() {
@@ -453,7 +456,7 @@ func (s *Server) startTask() {
             }
         }
     })
-    
+
     // 每10秒统计流量（延迟5秒启动，避免与重启检查冲突）
     go func() {
         time.Sleep(time.Second * 5)
@@ -546,6 +549,7 @@ func (s *XrayService) GetOnlineClients() ([]string, error) {
 ```
 
 **关键改进**：
+
 - ✅ **分离关注点**：流量统计和在线状态检测分开处理
 - ✅ **准确的在线检测**：使用非重置查询获取累计统计数据
 - ✅ **合理的检测频率**：每30秒检测一次在线状态
@@ -602,7 +606,7 @@ func (s *XrayService) HandleConfigChange(event ConfigChangeEvent) {
 func (j *CheckXrayRunningJob) Run() {
     if !j.xrayService.IsXrayRunning() {
         logger.Warning("Xray is not running, attempting to restart")
-        
+
         err := j.xrayService.RestartXray(true)
         if err != nil {
             logger.Error("Failed to restart Xray:", err)
@@ -619,7 +623,7 @@ func (j *CheckXrayRunningJob) Run() {
 func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, bool, error) {
     db := database.GetDB()
     tx := db.Begin()
-    
+
     defer func() {
         if err != nil {
             tx.Rollback()
@@ -628,16 +632,16 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
             tx.Commit()
         }
     }()
-    
+
     // 数据库操作
     err = tx.Save(inbound).Error
     if err != nil {
         return nil, false, err
     }
-    
+
     // Xray API 操作
     needRestart := s.updateXrayConfig(inbound)
-    
+
     return inbound, needRestart, nil
 }
 ```
@@ -668,21 +672,21 @@ func (s *XrayService) CollectMetrics() ServiceMetrics {
 
 ```go
 func (s *XrayService) RestartXray(isForce bool) error {
-    logger.Info("Restarting Xray service", 
+    logger.Info("Restarting Xray service",
         "force", isForce,
         "current_status", s.IsXrayRunning())
-    
+
     start := time.Now()
     defer func() {
         logger.Info("Xray restart completed",
             "duration", time.Since(start),
             "success", s.IsXrayRunning())
     }()
-    
+
     // 重启逻辑...
 }
 ```
 
 ---
 
-*下一步: 查看 [流程图和时序图](./07-diagrams.md) 了解详细的业务流程*
+_下一步: 查看 [流程图和时序图](./07-diagrams.md) 了解详细的业务流程_

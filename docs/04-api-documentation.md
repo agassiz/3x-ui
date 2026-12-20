@@ -5,6 +5,7 @@
 3x-ui 提供了完整的 RESTful API 接口，支持所有核心功能的程序化操作。API 基于 Gin Web 框架构建，采用 JSON 格式进行数据交换。
 
 ### 基础信息
+
 - **基础路径**: `{webBasePath}` (默认: `/`)
 - **认证方式**: Session + Cookie
 - **数据格式**: JSON
@@ -17,26 +18,29 @@
 **接口**: `POST {basePath}/login`
 
 **请求体**:
+
 ```json
 {
-    "username": "admin",
-    "password": "admin",
-    "twoFactorCode": "123456"  // 可选，启用2FA时必填
+  "username": "admin",
+  "password": "admin",
+  "twoFactorCode": "123456" // 可选，启用2FA时必填
 }
 ```
 
 **响应**:
+
 ```json
 {
-    "success": true,
-    "msg": "登录成功",
-    "obj": null
+  "success": true,
+  "msg": "登录成功",
+  "obj": null
 }
 ```
 
 ### 2. 会话验证
 
 所有需要认证的接口都会检查会话状态：
+
 - 通过 `checkLogin` 中间件验证
 - 未登录时返回 `401 Unauthorized`
 - AJAX 请求返回 JSON 错误信息
@@ -47,6 +51,7 @@
 ### 1. 面板管理 API (`/panel`)
 
 #### 页面路由
+
 ```
 GET  /panel/           # 主面板页面
 GET  /panel/inbounds   # 入站管理页面
@@ -59,11 +64,13 @@ GET  /panel/xray       # Xray 设置页面
 #### 入站配置管理
 
 **获取入站列表**
+
 ```
 POST /panel/inbound/list
 ```
 
 **添加入站配置**
+
 ```
 POST /panel/inbound/add
 Content-Type: application/json
@@ -79,11 +86,13 @@ Content-Type: application/json
 ```
 
 **更新入站配置**
+
 ```
 POST /panel/inbound/update/:id
 ```
 
 **删除入站配置**
+
 ```
 POST /panel/inbound/del/:id
 ```
@@ -91,6 +100,7 @@ POST /panel/inbound/del/:id
 #### 客户端管理
 
 **添加客户端**
+
 ```
 POST /panel/inbound/addClient
 Content-Type: application/json
@@ -102,11 +112,13 @@ Content-Type: application/json
 ```
 
 **删除客户端**
+
 ```
 POST /panel/inbound/:id/delClient/:clientId
 ```
 
 **更新客户端**
+
 ```
 POST /panel/inbound/updateClient/:clientId
 ```
@@ -114,16 +126,19 @@ POST /panel/inbound/updateClient/:clientId
 #### 流量管理
 
 **重置客户端流量**
+
 ```
 POST /panel/inbound/:id/resetClientTraffic/:email
 ```
 
 **重置所有流量**
+
 ```
 POST /panel/inbound/resetAllTraffics
 ```
 
 **获取客户端流量**
+
 ```
 GET /panel/inbound/getClientTraffics/:email
 ```
@@ -133,16 +148,19 @@ GET /panel/inbound/getClientTraffics/:email
 #### 备份和恢复
 
 **创建备份**
+
 ```
 GET /panel/api/inbounds/createbackup
 ```
 
 **获取数据库**
+
 ```
 GET /server/getDb
 ```
 
 **导入数据库**
+
 ```
 POST /server/importDB
 Content-Type: multipart/form-data
@@ -153,6 +171,7 @@ Content-Type: multipart/form-data
 #### 系统状态
 
 **获取服务器状态**
+
 ```
 POST /server/status
 
@@ -192,26 +211,31 @@ Response:
 #### Xray 管理
 
 **获取 Xray 版本**
+
 ```
 POST /server/getXrayVersion
 ```
 
 **重启 Xray 服务**
+
 ```
 POST /server/restartXrayService
 ```
 
 **停止 Xray 服务**
+
 ```
 POST /server/stopXrayService
 ```
 
 **安装 Xray**
+
 ```
 POST /server/installXray/:version
 ```
 
 **获取配置 JSON**
+
 ```
 POST /server/getConfigJson
 ```
@@ -219,6 +243,7 @@ POST /server/getConfigJson
 #### 日志管理
 
 **获取日志**
+
 ```
 POST /server/logs/:count
 ```
@@ -228,6 +253,7 @@ POST /server/logs/:count
 #### 系统设置
 
 **获取所有设置**
+
 ```
 POST /panel/setting/all
 
@@ -246,6 +272,7 @@ Response:
 ```
 
 **更新设置**
+
 ```
 POST /panel/setting/update
 Content-Type: application/json
@@ -258,6 +285,7 @@ Content-Type: application/json
 ```
 
 **更新用户信息**
+
 ```
 POST /panel/setting/updateUser
 Content-Type: application/json
@@ -273,6 +301,7 @@ Content-Type: application/json
 #### 订阅配置
 
 **获取 Clash 订阅**
+
 ```
 GET /clash/subscription/:email
 
@@ -295,14 +324,14 @@ Response: YAML 格式的 Clash 配置文件
 
 ```json
 {
-    "success": true,
-    "msg": "",
-    "obj": {
-        "id": 1,
-        "remark": "测试入站",
-        "protocol": "vmess",
-        "port": 10086
-    }
+  "success": true,
+  "msg": "",
+  "obj": {
+    "id": 1,
+    "remark": "测试入站",
+    "protocol": "vmess",
+    "port": 10086
+  }
 }
 ```
 
@@ -310,9 +339,9 @@ Response: YAML 格式的 Clash 配置文件
 
 ```json
 {
-    "success": false,
-    "msg": "端口已被占用",
-    "obj": null
+  "success": false,
+  "msg": "端口已被占用",
+  "obj": null
 }
 ```
 
@@ -367,6 +396,7 @@ func I18nWeb(c *gin.Context, name string, params ...string) string {
 ```
 
 支持语言：
+
 - 英语 (en)
 - 中文 (zh)
 - 俄语 (ru)
@@ -412,9 +442,9 @@ type ClientTraffic struct {
 
 ```json
 {
-    "success": false,
-    "msg": "具体错误描述",
-    "obj": null
+  "success": false,
+  "msg": "具体错误描述",
+  "obj": null
 }
 ```
 
@@ -445,31 +475,31 @@ curl -X POST "http://localhost:2053/server/status" \
 ```javascript
 // 登录
 const login = async () => {
-    const response = await fetch('/login', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            username: 'admin',
-            password: 'admin'
-        })
-    });
-    return response.json();
+  const response = await fetch('/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      username: 'admin',
+      password: 'admin',
+    }),
+  });
+  return response.json();
 };
 
 // 获取入站列表
 const getInbounds = async () => {
-    const response = await fetch('/panel/inbound/list', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        }
-    });
-    return response.json();
+  const response = await fetch('/panel/inbound/list', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  return response.json();
 };
 ```
 
 ---
 
-*下一步: 查看 [前端架构](./05-frontend-architecture.md) 了解前端技术实现*
+_下一步: 查看 [前端架构](./05-frontend-architecture.md) 了解前端技术实现_

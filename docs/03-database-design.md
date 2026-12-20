@@ -5,6 +5,7 @@
 3x-ui 使用 **SQLite** 作为数据库，通过 **GORM** ORM 进行数据访问。数据库设计采用关系型模型，支持自动迁移和数据完整性约束。
 
 ### 技术栈
+
 - **数据库**: SQLite 3
 - **ORM**: GORM v1.30.0
 - **驱动**: gorm.io/driver/sqlite v1.6.0
@@ -23,11 +24,13 @@ CREATE TABLE users (
 ```
 
 **字段说明**:
+
 - `id`: 主键，自增
 - `username`: 用户名
 - `password`: 密码（bcrypt 加密）
 
 **GORM 模型**:
+
 ```go
 type User struct {
     Id       int    `json:"id" gorm:"primaryKey;autoIncrement"`
@@ -60,6 +63,7 @@ CREATE TABLE inbounds (
 ```
 
 **字段说明**:
+
 - `id`: 主键，自增
 - `user_id`: 关联用户ID
 - `up/down/total`: 流量统计（字节）
@@ -76,6 +80,7 @@ CREATE TABLE inbounds (
 - `allocate`: 端口分配配置
 
 **支持的协议**:
+
 ```go
 const (
     VMESS       Protocol = "vmess"
@@ -107,6 +112,7 @@ CREATE TABLE client_traffics (
 ```
 
 **字段说明**:
+
 - `inbound_id`: 关联入站配置ID
 - `email`: 客户端邮箱（唯一标识）
 - `up/down/total`: 流量统计
@@ -149,6 +155,7 @@ CREATE TABLE settings (
 ```
 
 **核心配置项**:
+
 - `secret`: 会话密钥
 - `webPort`: Web端口
 - `webBasePath`: 基础路径
@@ -185,13 +192,13 @@ erDiagram
     inbounds ||--o{ client_traffics : "inbound_id"
     inbounds ||--o{ inbound_client_ips : "client_email"
     users ||--o{ clash_subscriptions : "email"
-    
+
     users {
         int id PK
         string username
         string password
     }
-    
+
     inbounds {
         int id PK
         int user_id FK
@@ -210,7 +217,7 @@ erDiagram
         string sniffing
         string allocate
     }
-    
+
     client_traffics {
         int id PK
         int inbound_id FK
@@ -222,7 +229,7 @@ erDiagram
         bool enable
         int reset
     }
-    
+
     outbound_traffics {
         int id PK
         string tag UK
@@ -230,19 +237,19 @@ erDiagram
         int64 down
         int64 total
     }
-    
+
     inbound_client_ips {
         int id PK
         string client_email UK
         string ips
     }
-    
+
     settings {
         int id PK
         string key
         string value
     }
-    
+
     clash_subscriptions {
         int id PK
         string email UK
@@ -251,7 +258,7 @@ erDiagram
         int64 created_at
         int64 updated_at
     }
-    
+
     history_of_seeders {
         int id PK
         string seeder_name
@@ -267,21 +274,21 @@ func InitDB(dbPath string) error {
     // 1. 创建数据库目录
     dir := path.Dir(dbPath)
     os.MkdirAll(dir, fs.ModePerm)
-    
+
     // 2. 配置GORM
     db, err = gorm.Open(sqlite.Open(dbPath), &gorm.Config{
         Logger: gormLogger,
     })
-    
+
     // 3. 自动迁移表结构
     initModels()
-    
+
     // 4. 初始化默认用户
     initUser()
-    
+
     // 5. 初始化默认设置
     initDefaultSettings()
-    
+
     // 6. 运行数据迁移
     runSeeders()
 }
@@ -313,7 +320,7 @@ func initModels() error {
 func (s *InboundService) AddTraffic(traffics []*xray.Traffic) error {
     db := database.GetDB()
     tx := db.Begin()
-    
+
     defer func() {
         if err != nil {
             tx.Rollback()
@@ -321,7 +328,7 @@ func (s *InboundService) AddTraffic(traffics []*xray.Traffic) error {
             tx.Commit()
         }
     }()
-    
+
     // 批量更新流量数据
     for _, traffic := range traffics {
         tx.Model(&model.Inbound{}).
@@ -331,7 +338,7 @@ func (s *InboundService) AddTraffic(traffics []*xray.Traffic) error {
                 "down": gorm.Expr("down + ?", traffic.Down),
             })
     }
-    
+
     return nil
 }
 ```
@@ -339,16 +346,19 @@ func (s *InboundService) AddTraffic(traffics []*xray.Traffic) error {
 ## 📈 性能优化
 
 ### 1. 索引策略
+
 - **主键索引**: 所有表的 `id` 字段
 - **唯一索引**: `inbounds.tag`, `client_traffics.email`
 - **外键索引**: 自动创建关联字段索引
 
 ### 2. 查询优化
+
 - **预加载**: 使用 `Preload` 减少N+1查询
 - **批量操作**: 使用事务进行批量更新
 - **分页查询**: 支持分页减少内存占用
 
 ### 3. 连接管理
+
 ```go
 // 配置连接池
 sqlDB, _ := db.DB()
@@ -360,22 +370,25 @@ sqlDB.SetConnMaxLifetime(time.Hour)
 ## 🔒 数据安全
 
 ### 1. 密码加密
+
 ```go
 // 使用bcrypt加密密码
 hashedPassword, err := crypto.HashPasswordAsBcrypt(password)
 ```
 
 ### 2. SQL注入防护
+
 - 使用GORM参数化查询
 - 避免字符串拼接SQL
 - 输入验证和过滤
 
 ### 3. 数据备份
+
 ```go
 func (s *ServerService) GetDb() ([]byte, error) {
     // 触发WAL检查点
     database.Checkpoint()
-    
+
     // 读取数据库文件
     return os.ReadFile(config.GetDBPath())
 }
@@ -384,17 +397,18 @@ func (s *ServerService) GetDb() ([]byte, error) {
 ## 🔄 数据迁移
 
 ### 1. 版本控制
+
 通过 `history_of_seeders` 表记录已执行的迁移：
 
 ```go
 func runSeeders(isUsersEmpty bool) error {
     var seedersHistory []string
     db.Model(&model.HistoryOfSeeders{}).Pluck("seeder_name", &seedersHistory)
-    
+
     if !slices.Contains(seedersHistory, "UserPasswordHash") {
         // 执行密码哈希迁移
         migrateUserPasswords()
-        
+
         // 记录迁移历史
         db.Create(&model.HistoryOfSeeders{
             SeederName: "UserPasswordHash",
@@ -404,6 +418,7 @@ func runSeeders(isUsersEmpty bool) error {
 ```
 
 ### 2. 数据清理
+
 ```go
 // 清理孤立的流量记录
 func (s *InboundService) MigrationRemoveOrphanedTraffics() {
@@ -420,4 +435,4 @@ func (s *InboundService) MigrationRemoveOrphanedTraffics() {
 
 ---
 
-*下一步: 查看 [API接口文档](./04-api-documentation.md) 了解详细的接口设计*
+_下一步: 查看 [API接口文档](./04-api-documentation.md) 了解详细的接口设计_

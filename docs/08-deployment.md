@@ -136,8 +136,8 @@ services:
       - $PWD/db/:/etc/x-ui/ # 数据库持久化
       - $PWD/cert/:/root/cert/ # SSL证书目录
     environment:
-      XRAY_VMESS_AEAD_FORCED: "false"
-      XUI_ENABLE_FAIL2BAN: "true"
+      XRAY_VMESS_AEAD_FORCED: 'false'
+      XUI_ENABLE_FAIL2BAN: 'true'
     tty: true
     network_mode: host # 使用主机网络
     restart: unless-stopped

@@ -2026,13 +2026,18 @@ toggle_ping() {
         target="ACCEPT"
     fi
 
-    local file rule failed=0
+    local file rule rules_file tmp_file failed=0
     for file in before.rules before6.rules; do
-        [[ -f "${ufw_rules_folder}/${file}" ]] || continue
+        rules_file="${ufw_rules_folder}/${file}"
+        [[ -f "${rules_file}" ]] || continue
         rule=$(ufw_ping_rule "${file}")
-        sed -i -E "s/^(${rule}) (ACCEPT|DROP)([[:space:]]*)$/\1 ${target}\3/" "${ufw_rules_folder}/${file}"
+        tmp_file=$(mktemp "${rules_file}.tmp.XXXXXX")
+        if sed -E "s/^(${rule}) (ACCEPT|DROP)([[:space:]]*)$/\1 ${target}\3/" "${rules_file}" > "${tmp_file}"; then
+            cat "${tmp_file}" > "${rules_file}"
+        fi
+        rm -f "${tmp_file}"
         if [[ "$(ufw_ping_target "${file}")" != "${target}" ]]; then
-            LOGE "Could not update the echo-request rule in ${ufw_rules_folder}/${file}."
+            LOGE "Could not update the echo-request rule in ${rules_file}."
             failed=1
         fi
     done

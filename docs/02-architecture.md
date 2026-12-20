@@ -11,13 +11,13 @@ graph TB
         B[Telegram Bot]
         C[API 客户端]
     end
-    
+
     subgraph "接入层"
         D[Gin Web Server]
         E[中间件层]
         F[路由层]
     end
-    
+
     subgraph "控制层"
         G[IndexController]
         H[XUIController]
@@ -25,7 +25,7 @@ graph TB
         J[ServerController]
         K[ClashController]
     end
-    
+
     subgraph "服务层"
         L[UserService]
         M[InboundService]
@@ -33,18 +33,18 @@ graph TB
         O[SettingService]
         P[TgbotService]
     end
-    
+
     subgraph "数据层"
         Q[GORM ORM]
         R[SQLite 数据库]
     end
-    
+
     subgraph "核心层"
         S[Xray-core]
         T[配置管理]
         U[流量统计]
     end
-    
+
     A --> D
     B --> D
     C --> D
@@ -76,29 +76,31 @@ graph TB
 ### 1. Web 服务器层 (web/)
 
 #### 主要组件
+
 - **web.go**: Web 服务器核心，负责启动和配置
 - **路由管理**: 基于 Gin 的路由系统
 - **中间件**: 认证、日志、CORS 等中间件
 - **静态资源**: 嵌入式文件系统
 
 #### 关键特性
+
 ```go
 type Server struct {
     httpServer *http.Server
     listener   net.Listener
-    
+
     // 控制器
     index  *controller.IndexController
     server *controller.ServerController
     panel  *controller.XUIController
     api    *controller.APIController
     clash  *controller.ClashController
-    
+
     // 服务
     xrayService    service.XrayService
     settingService service.SettingService
     tgbotService   service.Tgbot
-    
+
     // 任务调度
     cron *cron.Cron
 }
@@ -112,17 +114,17 @@ type Server struct {
 graph LR
     A[IndexController] --> A1[登录认证]
     A[IndexController] --> A2[首页展示]
-    
+
     B[XUIController] --> B1[面板管理]
     B[XUIController] --> B2[入站配置]
     B[XUIController] --> B3[系统设置]
-    
+
     C[APIController] --> C1[REST API]
     C[APIController] --> C2[数据操作]
-    
+
     D[ServerController] --> D1[服务器状态]
     D[ServerController] --> D2[系统监控]
-    
+
     E[ClashController] --> E1[订阅生成]
     E[ClashController] --> E2[配置下载]
 ```
@@ -140,7 +142,7 @@ classDiagram
         +RemoveInbound()
         +GetTraffic()
     }
-    
+
     class InboundService {
         +GetInbounds()
         +AddInbound()
@@ -148,27 +150,27 @@ classDiagram
         +DeleteInbound()
         +AddTraffic()
     }
-    
+
     class UserService {
         +Login()
         +CheckAuth()
         +UpdatePassword()
         +VerifyTwoFactor()
     }
-    
+
     class SettingService {
         +GetSettings()
         +UpdateSetting()
         +GetBasePath()
         +GetSecret()
     }
-    
+
     class TgbotService {
         +SendMessage()
         +HandleCommand()
         +SendBackup()
     }
-    
+
     XrayService --> InboundService
     InboundService --> UserService
     UserService --> SettingService
@@ -186,13 +188,13 @@ erDiagram
     Inbound ||--o{ InboundClientIps : monitors
     User ||--o{ Setting : configures
     ClashSubscription ||--|| User : belongs_to
-    
+
     User {
         int id PK
         string username
         string password
     }
-    
+
     Inbound {
         int id PK
         int user_id FK
@@ -203,7 +205,7 @@ erDiagram
         bool enable
         int64 expiry_time
     }
-    
+
     ClientTraffic {
         int id PK
         int inbound_id FK
@@ -212,7 +214,7 @@ erDiagram
         int64 down
         int64 total
     }
-    
+
     Setting {
         int id PK
         string key
@@ -230,7 +232,7 @@ sequenceDiagram
     participant C as IndexController
     participant S as UserService
     participant D as Database
-    
+
     U->>C: 提交登录表单
     C->>S: 验证用户凭据
     S->>D: 查询用户信息
@@ -250,7 +252,7 @@ sequenceDiagram
     participant IS as InboundService
     participant XS as XrayService
     participant X as Xray-core
-    
+
     U->>IC: 添加/修改入站配置
     IC->>IS: 处理入站数据
     IS->>IS: 验证配置
@@ -273,7 +275,7 @@ sequenceDiagram
     participant X as Xray-core
     participant IS as InboundService
     participant D as Database
-    
+
     Cron->>XS: 每10秒触发统计
     XS->>X: 获取流量数据
     X-->>XS: 返回流量统计
@@ -286,23 +288,27 @@ sequenceDiagram
 ## 🔧 技术架构特点
 
 ### 1. 分层设计
+
 - **表现层**: Web UI + REST API
 - **业务层**: 服务组件 + 业务逻辑
 - **数据层**: ORM + 数据库
 - **集成层**: Xray-core + 外部服务
 
 ### 2. 依赖注入
+
 - 控制器依赖服务层
 - 服务层依赖数据层
 - 松耦合设计便于测试
 
 ### 3. 中间件架构
+
 - 认证中间件
 - 日志中间件
 - 错误处理中间件
 - 域名验证中间件
 
 ### 4. 任务调度
+
 - Cron 定时任务
 - Xray 状态检查
 - 流量统计收集
@@ -311,17 +317,20 @@ sequenceDiagram
 ## 📊 性能优化
 
 ### 1. 数据库优化
+
 - 连接池管理
 - 索引优化
 - 事务控制
 - 批量操作
 
 ### 2. 内存管理
+
 - 对象池复用
 - 缓存策略
 - 垃圾回收优化
 
 ### 3. 网络优化
+
 - HTTP/2 支持
 - Gzip 压缩
 - 静态资源缓存
@@ -330,18 +339,21 @@ sequenceDiagram
 ## 🔒 安全架构
 
 ### 1. 认证安全
+
 - Session 管理
 - 双因子认证
 - 密码加密存储
 - 登录失败限制
 
 ### 2. 数据安全
+
 - 敏感数据加密
 - SQL 注入防护
 - XSS 防护
 - CSRF 保护
 
 ### 3. 网络安全
+
 - HTTPS 强制
 - 域名验证
 - IP 白名单
@@ -349,4 +361,4 @@ sequenceDiagram
 
 ---
 
-*下一步: 查看 [数据库设计](./03-database-design.md) 了解详细的数据模型*
+_下一步: 查看 [数据库设计](./03-database-design.md) 了解详细的数据模型_
