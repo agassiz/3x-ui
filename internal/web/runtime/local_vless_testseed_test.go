@@ -15,8 +15,8 @@ import (
 	"github.com/xtls/xray-core/proxy/vless"
 	vlessInbound "github.com/xtls/xray-core/proxy/vless/inbound"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/xray"
 )
 
 // testseedCore records the VLESS testseed of every user added through AlterInbound.

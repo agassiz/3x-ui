@@ -12,7 +12,7 @@ import (
 	"github.com/xtls/xray-core/proxy/vless"
 	vlessOutbound "github.com/xtls/xray-core/proxy/vless/outbound"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/util/link"
+	"github.com/agassiz/3x-ui/v3/internal/util/link"
 )
 
 // TestValidateOutboundConfig_RejectsUnencryptedPublicVless covers xray-core

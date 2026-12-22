@@ -3,10 +3,10 @@ package service
 import (
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/eventbus"
-	"github.com/mhsanaei/3x-ui/v3/internal/trafficalert"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/agassiz/3x-ui/v3/internal/database"
+	"github.com/agassiz/3x-ui/v3/internal/eventbus"
+	"github.com/agassiz/3x-ui/v3/internal/trafficalert"
+	"github.com/agassiz/3x-ui/v3/internal/xray"
 )
 
 // ClientTrafficAlertRule reports a client that uses more than LimitMB within Minutes.

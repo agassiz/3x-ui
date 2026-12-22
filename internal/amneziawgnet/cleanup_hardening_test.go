@@ -13,8 +13,8 @@ import (
 	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/adapters/gonet"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/amneziawg"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wireguard"
+	"github.com/agassiz/3x-ui/v3/internal/amneziawg"
+	"github.com/agassiz/3x-ui/v3/internal/util/wireguard"
 )
 
 func TestSocks5EgressClosePromptsImmediateTCPTeardownWithSilentPeer(t *testing.T) {

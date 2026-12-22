@@ -10,7 +10,7 @@ import (
 
 	"github.com/robfig/cron/v3"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
+	"github.com/agassiz/3x-ui/v3/internal/database/dbtest"
 )
 
 // All centralized background-job cadences must remain valid cron specs. This is

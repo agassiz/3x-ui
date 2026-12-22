@@ -22,8 +22,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/agassiz/3x-ui/v3/internal/logger"
+	"github.com/agassiz/3x-ui/v3/internal/web/service"
 )
 
 const (
@@ -374,6 +374,8 @@ func (a *SUBController) initRouter(g *gin.RouterGroup) {
 	gLink := g.Group(a.subPath, setNoCacheHeaders)
 	gLink.GET(":subid", a.subs)
 	gLink.HEAD(":subid", a.subs)
+	gLink.GET(":subid/shadowrocket.conf", a.subShadowrocketConf)
+	gLink.HEAD(":subid/shadowrocket.conf", a.subShadowrocketConf)
 	gLink.GET(":subid/hwid-status", a.hwidStatus)
 	gLink.HEAD(":subid/hwid-status", a.hwidStatus)
 	if a.jsonEnabled {
@@ -385,6 +387,8 @@ func (a *SUBController) initRouter(g *gin.RouterGroup) {
 		gClash := g.Group(a.subClashPath, setNoCacheHeaders)
 		gClash.GET(":subid", a.subClashs)
 		gClash.HEAD(":subid", a.subClashs)
+		gClash.GET(":subid/shadowrocket.conf", a.subShadowrocketConf)
+		gClash.HEAD(":subid/shadowrocket.conf", a.subShadowrocketConf)
 		if sameSubscriptionPath(a.subClashPath, subMihomoPath) {
 			// The configured Clash path already provides the full Mihomo profile.
 		} else if owner := a.configuredSubscriptionPathOwner(subMihomoPath); owner != "" {
@@ -529,15 +533,64 @@ func dedupeEmails(emails []string) []string {
 	return out
 }
 
+func shadowrocketConfSelfURL(c *gin.Context, scheme, hostWithPort string) string {
+	if c.Request == nil || hostWithPort == "" {
+		return ""
+	}
+	path := c.Request.URL.EscapedPath()
+	if !strings.HasSuffix(path, "/shadowrocket.conf") {
+		path = strings.TrimRight(path, "/") + "/shadowrocket.conf"
+	}
+	return fmt.Sprintf("%s://%s%s", scheme, hostWithPort, path)
+}
+
+func (a *SUBController) subShadowrocketConf(c *gin.Context) {
+	ensureVaryUserAgent(c)
+	a.serveShadowrocketConf(c)
+}
+
+func (a *SUBController) serveShadowrocketConf(c *gin.Context) {
+	subId := c.Param("subid")
+	scheme, host, hostWithPort, _ := a.subService.ResolveRequest(c)
+	subReq := a.subService.ForRequest(host)
+	subReq.subscriptionBody = false
+	subs, _, _, _, err := subReq.getSubs(subId)
+	if err != nil || subs == nil {
+		writeSubError(c, err)
+		return
+	}
+	selfURL := shadowrocketConfSelfURL(c, scheme, hostWithPort)
+	c.Writer.Header().Set("Content-Disposition", `attachment; filename="shadowrocket.conf"`)
+	c.Data(http.StatusOK, "text/plain; charset=utf-8", renderShadowrocketConf(selfURL))
+	logSubscriptionRoute(c.GetHeader("User-Agent"), "shadowrocket-conf")
+}
+
+func (a *SUBController) maybeServeShadowrocketConf(c *gin.Context) bool {
+	if !isShadowrocketConfFormat(c.Query("format")) {
+		return false
+	}
+	a.serveShadowrocketConf(c)
+	return true
+}
+
+func ensureVaryUserAgent(c *gin.Context) {
+	if !strings.Contains(strings.ToLower(strings.Join(c.Writer.Header().Values("Vary"), ",")), "user-agent") {
+		c.Writer.Header().Add("Vary", "User-Agent")
+	}
+}
+
 // subs handles HTTP requests for subscription links, returning either HTML page or base64-encoded subscription data.
 func (a *SUBController) subs(c *gin.Context) {
 	userAgent := c.GetHeader("User-Agent")
 	requestedFormat := c.Query("format")
 	loon := strings.EqualFold(requestedFormat, "loon") ||
 		requestedFormat == "" && strings.HasPrefix(strings.ToLower(userAgent), "loon/")
-	c.Writer.Header().Add("Vary", "User-Agent")
+	ensureVaryUserAgent(c)
 	if a.maybeServeSubInfo(c) {
 		logSubscriptionRoute(userAgent, "info")
+		return
+	}
+	if a.maybeServeShadowrocketConf(c) {
 		return
 	}
 	if !loon && a.maybeServeSubPage(c, subPageFormatRaw) {
@@ -561,6 +614,10 @@ func (a *SUBController) subs(c *gin.Context) {
 		logSubscriptionRoute(userAgent, "json")
 		return
 	}
+	a.serveRawSub(c, userAgent, loon)
+}
+
+func (a *SUBController) serveRawSub(c *gin.Context, userAgent string, loon bool) {
 	if loon {
 		logSubscriptionRoute(userAgent, "loon")
 	} else {
@@ -574,6 +631,7 @@ func (a *SUBController) subs(c *gin.Context) {
 	subReq.subscriptionBody = true
 	subReq.omitServerDescription = !IsHappClient(userAgent) && !IsIncyClient(userAgent)
 	subReq.ss2022Base64Userinfo = IsShadowrocketClient(userAgent)
+	subReq.shadowrocketClient = subReq.ss2022Base64Userinfo
 	subs, _, _, traffic, err := subReq.getSubs(subId)
 	if err != nil || subs == nil {
 		writeSubError(c, err)
@@ -949,6 +1007,10 @@ func (a *SUBController) subClashLegacy(c *gin.Context) {
 }
 
 func (a *SUBController) subClash(c *gin.Context, legacy bool) {
+	ensureVaryUserAgent(c)
+	if a.maybeServeShadowrocketConf(c) {
+		return
+	}
 	if strings.EqualFold(c.Query("view"), "raw") {
 		if !a.enforceHwid(c, hwidClash) {
 			return
@@ -961,6 +1023,14 @@ func (a *SUBController) subClash(c *gin.Context, legacy bool) {
 	if a.maybeServeSubPage(c, subPageFormatClash) {
 		return
 	}
+	userAgent := c.GetHeader("User-Agent")
+	if !legacy && IsShadowrocketClient(userAgent) {
+		if !a.enforceHwid(c, hwidLinks) {
+			return
+		}
+		a.serveRawSub(c, userAgent, false)
+		return
+	}
 	if !a.enforceHwid(c, hwidClash) {
 		return
 	}
@@ -970,11 +1040,13 @@ func (a *SUBController) subClash(c *gin.Context, legacy bool) {
 }
 
 func (a *SUBController) serveClashBody(c *gin.Context, rawDownload bool, legacy bool) bool {
+	ensureVaryUserAgent(c)
 	subId := c.Param("subid")
 	scheme, host, hostWithPort, _ := a.subService.ResolveRequest(c)
 	observation := a.fetchCursors.observe(subId)
 	clashService := *a.subClashService
 	clashService.SubService = a.subClashService.SubService.ForWireguardDevice(c.Query("wgDevice"))
+	clashService.shadowrocketClient = IsShadowrocketClient(c.GetHeader("User-Agent"))
 	clashSub, header, err := clashService.getClash(subId, host, legacy, observation)
 	if err != nil {
 		if errors.Is(err, errNoLegacyClashProxies) {

@@ -64,6 +64,8 @@ export default function SubLinksTab({
 
   const [selectedKind, setSelectedKind] = useState<SubLinkKind>(QR_KIND_BY_FORMAT[format]);
   const activeRow = rows.find((row) => row.kind === selectedKind) ?? rows[0];
+  const shadowrocketConfUrl = subUrl ? `${subUrl.replace(/\/+$/, '')}/shadowrocket.conf` : '';
+  const shadowrocketConfTitle = `Shadowrocket ${t('pages.index.config')}`;
 
   return (
     <div className="sub-rows">
@@ -101,6 +103,47 @@ export default function SubLinksTab({
           </div>
         </div>
       ))}
+      {shadowrocketConfUrl && (
+        <div className="sub-row">
+          <Tag color="blue" className="sub-row-tag">
+            CONF
+          </Tag>
+          <div className="sub-row-main">
+            <a
+              href={shadowrocketConfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sub-row-title"
+            >
+              {shadowrocketConfTitle}
+            </a>
+            <div className="sub-row-url" dir="ltr" title={shadowrocketConfUrl}>
+              {shadowrocketConfUrl}
+            </div>
+          </div>
+          <div className="sub-row-actions">
+            <Button
+              href={shadowrocketConfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={<DownloadOutlined aria-hidden />}
+              aria-label={t('download')}
+              title={t('download')}
+            />
+            <Button
+              icon={<CopyOutlined aria-hidden />}
+              onClick={() => onCopy(shadowrocketConfUrl)}
+              aria-label={t('copy')}
+              title={t('copy')}
+            />
+            <SubQrButton
+              value={`shadowrocket://config/add/${shadowrocketConfUrl}`}
+              label={shadowrocketConfTitle}
+              onCopy={onCopy}
+            />
+          </div>
+        </div>
+      )}
       {activeRow && (
         <div className="sub-qr-card">
           <div className="sub-qr-code">

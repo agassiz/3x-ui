@@ -18,10 +18,10 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec/nodepb"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec/nodepb"
+	"github.com/agassiz/3x-ui/v3/internal/xray"
 )
 
 func buildBenchSnapshot(inbounds, uniqueClients, membershipsPerClient int, withStructure bool) *NodeTrafficSnapshotV1 {

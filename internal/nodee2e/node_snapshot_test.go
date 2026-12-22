@@ -19,10 +19,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec/nodepb"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/runtime"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec/nodepb"
+	"github.com/agassiz/3x-ui/v3/internal/web/runtime"
 )
 
 func TestNodeSnapshotVersionCompatibility(t *testing.T) {

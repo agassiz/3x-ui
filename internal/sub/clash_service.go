@@ -13,18 +13,19 @@ import (
 	"github.com/goccy/go-json"
 	yaml "github.com/goccy/go-yaml"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/amneziawg"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
-	wgutil "github.com/mhsanaei/3x-ui/v3/internal/util/wireguard"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/agassiz/3x-ui/v3/internal/amneziawg"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/common"
+	wgutil "github.com/agassiz/3x-ui/v3/internal/util/wireguard"
+	"github.com/agassiz/3x-ui/v3/internal/web/service"
 )
 
 type SubClashService struct {
-	enableRouting  bool
-	clashRules     string
-	clashRemoteDNS bool
-	SubService     *SubService
+	enableRouting      bool
+	clashRules         string
+	clashRemoteDNS     bool
+	shadowrocketClient bool
+	SubService         *SubService
 }
 
 var errNoLegacyClashProxies = errors.New("no Clash for Windows-compatible proxies found; use the Mihomo subscription for modern proxy types")
@@ -473,6 +474,13 @@ func (s *SubClashService) getProxies(subReq *SubService, inbound *model.Inbound,
 		}
 	}
 	return proxies
+}
+
+// Reality's uTLS field also takes client-only names (e.g. Shadowrocket's
+// "chrome140"); mihomo rejects those, so Clash only forwards the standard set.
+var standardUTLSFingerprints = map[string]bool{
+	"chrome": true, "firefox": true, "safari": true, "ios": true, "android": true, "edge": true,
+	"360": true, "qq": true, "random": true, "randomized": true, "randomizednoalpn": true, "unsafe": true,
 }
 
 func (s *SubClashService) buildProxy(subReq *SubService, inbound *model.Inbound, client model.Client, stream map[string]any, ep map[string]any) map[string]any {
@@ -976,17 +984,21 @@ func (s *SubClashService) buildAmneziaWGProxy(subReq *SubService, inbound *model
 //
 // Returns nil if no non-trivial fields are present.
 func buildXhttpClashOpts(xhttp map[string]any) map[string]any {
+	return buildXhttpClashOptsForClient(xhttp, false)
+}
+
+func buildXhttpClashOptsForClient(xhttp map[string]any, shadowrocketClient bool) map[string]any {
 	opts := xhttpClashRequestOpts(xhttp)
 	if down, ok := xhttp["downloadSettings"].(map[string]any); ok {
 		if opts == nil {
 			opts = map[string]any{}
 		}
-		opts["download-settings"] = xhttpClashDownload(down)
+		opts["download-settings"] = xhttpClashDownload(down, shadowrocketClient)
 	}
 	return opts
 }
 
-func xhttpClashDownload(down map[string]any) map[string]any {
+func xhttpClashDownload(down map[string]any, shadowrocketClient bool) map[string]any {
 	port := down["port"]
 	// JSON decodes the port as float64, which the YAML encoder writes as 9443.0.
 	if n, ok := port.(float64); ok && n == float64(int(n)) {
@@ -1028,7 +1040,10 @@ func xhttpClashDownload(down map[string]any) map[string]any {
 		}
 	}
 	if security == "reality" {
-		if ds["client-fingerprint"] == "" {
+		if shadowrocketClient {
+			fp, _ := ds["client-fingerprint"].(string)
+			ds["client-fingerprint"] = shadowrocketRealityFingerprint(fp)
+		} else if ds["client-fingerprint"] == "" {
 			ds["client-fingerprint"] = "chrome"
 		}
 		key, _ := sec["password"].(string)
@@ -1250,7 +1265,7 @@ func (s *SubClashService) applyTransport(proxy map[string]any, network string, s
 	case "xhttp":
 		proxy["network"] = "xhttp"
 		xhttp, _ := stream["xhttpSettings"].(map[string]any)
-		opts := buildXhttpClashOpts(xhttp)
+		opts := buildXhttpClashOptsForClient(xhttp, s.shadowrocketClient)
 		if opts != nil {
 			proxy["xhttp-opts"] = opts
 		}
@@ -1378,9 +1393,14 @@ func (s *SubClashService) applySecurity(proxy map[string]any, security string, s
 			realityOpts["support-x25519mlkem768"] = true
 			proxy["reality-opts"] = realityOpts
 		}
-		proxy["client-fingerprint"] = "chrome"
-		if fingerprint, ok := realitySettings["fingerprint"].(string); ok && fingerprint != "" {
-			proxy["client-fingerprint"] = fingerprint
+		fingerprint, _ := realitySettings["fingerprint"].(string)
+		if s.shadowrocketClient {
+			proxy["client-fingerprint"] = shadowrocketRealityFingerprint(fingerprint)
+		} else {
+			proxy["client-fingerprint"] = "chrome"
+			if standardUTLSFingerprints[fingerprint] {
+				proxy["client-fingerprint"] = fingerprint
+			}
 		}
 		return true
 	default:

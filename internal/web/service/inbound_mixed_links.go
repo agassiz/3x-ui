@@ -1,9 +1,9 @@
 package service
 
 import (
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
+	"github.com/agassiz/3x-ui/v3/internal/database"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/common"
 )
 
 // MixedProxyLinks is what the inbound info window copies for a Mixed (SOCKS/HTTP) inbound.

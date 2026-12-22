@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
 )
 
 // shareLinkGolden is one fixture under frontend/src/test/golden/fixtures/share-link:

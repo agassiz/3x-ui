@@ -16,6 +16,7 @@ FROM golang:1.27-alpine AS builder
 WORKDIR /app
 ARG TARGETARCH
 ARG TARGETVARIANT
+ARG PANEL_VERSION=""
 
 RUN apk --no-cache --update add \
   build-base \
@@ -28,14 +29,16 @@ COPY --from=frontend /src/internal/web/dist ./internal/web/dist
 
 ENV CGO_ENABLED=1
 ENV CGO_CFLAGS="-D_LARGEFILE64_SOURCE"
-RUN go build -ldflags "-w -s" -o build/x-ui .
+RUN LDFLAGS="-w -s" && \
+  if [ -n "$PANEL_VERSION" ]; then LDFLAGS="$LDFLAGS -X github.com/agassiz/3x-ui/v3/internal/config.buildVersion=${PANEL_VERSION#v}"; fi && \
+  go build -ldflags "$LDFLAGS" -o build/x-ui .
 RUN ./DockerInit.sh "$TARGETARCH" "$TARGETVARIANT"
 
 # ========================================================
 # Stage: Final Image of 3x-ui
 # ========================================================
 FROM alpine
-ENV TZ=Asia/Tehran
+ENV TZ=Asia/Shanghai
 WORKDIR /app
 
 RUN apk add --no-cache --update \

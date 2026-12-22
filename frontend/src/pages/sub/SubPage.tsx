@@ -60,6 +60,9 @@ const heroData = {
 };
 
 const apps = buildSubApps({ subUrl, sId, subTitle });
+const shadowrocketConfigUrl = subUrl
+  ? `shadowrocket://config/add/${subUrl.replace(/\/+$/, '')}/shadowrocket.conf`
+  : '';
 const initialPlatform = detectPlatform(navigator.userAgent);
 const RTL_LANGUAGES = new Set(['fa-IR', 'ar-EG']);
 
@@ -113,7 +116,14 @@ export default function SubPage() {
         key: 'apps',
         icon: <AppstoreOutlined aria-hidden />,
         label: t('subscription.tabApps'),
-        children: <SubAppsTab apps={apps} initialPlatform={initialPlatform} onOpen={open} />,
+        children: (
+          <SubAppsTab
+            apps={apps}
+            initialPlatform={initialPlatform}
+            shadowrocketConfigUrl={shadowrocketConfigUrl}
+            onOpen={open}
+          />
+        ),
       });
     }
     if (links.length > 0) {

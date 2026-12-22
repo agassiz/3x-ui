@@ -3,7 +3,7 @@ package service
 import (
 	"fmt"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
+	"github.com/agassiz/3x-ui/v3/internal/database"
 )
 
 const (

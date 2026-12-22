@@ -4,7 +4,7 @@ import (
 	"encoding/base64"
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
 )
 
 // ShareEndpoint is one render target for a subscription link: the address/port
@@ -132,6 +132,9 @@ func (s *SubService) buildEndpointLinks(
 		dropBaseRealityParams(nextParams, baseSecurity, securityToApply)
 		applyEndpointTLSParams(e, nextParams, securityToApply)
 		applyEndpointRealityParams(e, nextParams, securityToApply)
+		if s.shadowrocketClient && securityToApply == "reality" {
+			nextParams["fp"] = shadowrocketRealityFingerprint(nextParams["fp"])
+		}
 		applyEndpointHostPath(e, nextParams)
 		applyEndpointFinalMask(e, nextParams)
 		applyEndpointAllowInsecure(e, nextParams, securityToApply)

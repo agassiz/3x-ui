@@ -3,8 +3,8 @@ package xray
 import (
 	"bytes"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/openvpn"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
+	"github.com/agassiz/3x-ui/v3/internal/openvpn"
+	"github.com/agassiz/3x-ui/v3/internal/util/json_util"
 )
 
 // Config represents the complete Xray configuration structure.

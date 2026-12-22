@@ -9,6 +9,7 @@ import type { AppPlatform, SubApp } from './subPageModel';
 interface SubAppsTabProps {
   apps: Record<AppPlatform, SubApp[]>;
   initialPlatform: AppPlatform;
+  shadowrocketConfigUrl?: string;
   onOpen: (url: string) => void;
 }
 
@@ -37,7 +38,12 @@ function AppIcon({ name }: { name: string }) {
   return <img className="sub-app-logo" src={icon.src} alt="" width={32} height={32} />;
 }
 
-export default function SubAppsTab({ apps, initialPlatform, onOpen }: SubAppsTabProps) {
+export default function SubAppsTab({
+  apps,
+  initialPlatform,
+  shadowrocketConfigUrl,
+  onOpen,
+}: SubAppsTabProps) {
   const { t } = useTranslation();
   const [platform, setPlatform] = useState<AppPlatform>(initialPlatform);
 
@@ -49,9 +55,16 @@ export default function SubAppsTab({ apps, initialPlatform, onOpen }: SubAppsTab
           <div key={app.name} className="sub-row">
             <AppIcon name={app.name} />
             <span className="sub-app-name">{app.name}</span>
-            <Button type="primary" size="small" onClick={() => onOpen(app.url)}>
-              {t('add')}
-            </Button>
+            <div className="sub-row-actions">
+              {platform === 'ios' && app.name === 'Shadowrocket' && shadowrocketConfigUrl && (
+                <Button size="small" onClick={() => onOpen(shadowrocketConfigUrl)}>
+                  {t('pages.index.config')}
+                </Button>
+              )}
+              <Button type="primary" size="small" onClick={() => onOpen(app.url)}>
+                {t('add')}
+              </Button>
+            </div>
           </div>
         ))}
       </div>

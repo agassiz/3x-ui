@@ -10,7 +10,7 @@ import (
 
 	"github.com/xtls/xray-core/common/buf"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
+	"github.com/agassiz/3x-ui/v3/internal/util/common"
 )
 
 // vlessPaddingMaxContentLen matches Xray-core's ReshapeMultiBuffer ceiling

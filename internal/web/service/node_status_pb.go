@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec/nodepb"
+	"github.com/agassiz/3x-ui/v3/internal/database/model"
+	"github.com/agassiz/3x-ui/v3/internal/util/wirecodec/nodepb"
 )
 
 // ServerStatusToProto encodes a sampled server Status into its typed wire contract.
